@@ -158,7 +158,7 @@
     <button class="tab-btn" onclick="switchTab('logic')">🧠 Engine Logic</button>
   </div>
 
-  <!-- TAB 1: WEEKLY RECOMMENDATIONS (EXECUTIVE CARD GRID) -->
+  <!-- TAB 1: WEEKLY RECOMMENDATIONS -->
   <div id="recommendations" class="tab-content active">
     <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">
       Top actionable buy signals generated for fresh capital allocation, ranked dynamically by composite score.
@@ -195,7 +195,6 @@
       </div>
     </div>
 
-    <!-- Position Sizing & Rebalancing Warning Banner -->
     <div class="alert-banner" id="rebalanceWarning" style="display:none;">
       ⚠️ Position Sizing Alert: One or more portfolio assets exceed the 20% concentration threshold. Consider rebalancing into fresh buy targets.
     </div>
@@ -223,7 +222,6 @@
       </table>
     </div>
 
-    <!-- Sector Allocation Summary -->
     <div class="logic-box sector-bar-container">
       <h3>📊 Portfolio Sector Concentration Breakdown</h3>
       <div style="font-size:13px; color:var(--text-muted); display:flex; justify-content:space-between; margin-bottom:6px;" id="sectorLabels">
@@ -237,7 +235,6 @@
 
   <!-- TAB 3: MASTER WATCHLIST -->
   <div id="watchlist" class="tab-content">
-    <!-- Filter Suite -->
     <div class="controls-card">
       <div class="filter-grid">
         <input type="text" id="searchInput" placeholder="🔍 Search Symbol or Company..." onkeyup="applyFilters()">
@@ -279,7 +276,6 @@
       </div>
     </div>
 
-    <!-- Watchlist Data Table -->
     <div class="table-wrapper">
       <table id="watchlistTable">
         <thead>
@@ -358,7 +354,6 @@
   <!-- TAB 5: ENGINE LOGIC REVIEW -->
   <div id="logic" class="tab-content">
     <div class="grid-2">
-      <!-- Left Column: Score Weights -->
       <div class="logic-box">
         <h3>📊 Scoring Matrix Weights (0–100 Scale)</h3>
         <div class="logic-item">
@@ -387,7 +382,6 @@
         </div>
       </div>
 
-      <!-- Right Column: Decision Rules -->
       <div class="logic-box">
         <h3>⚖️ Decision Engine & Time Horizon Rules</h3>
         <div class="logic-item">
@@ -411,7 +405,6 @@
       </div>
     </div>
 
-    <!-- Master Reference Matrix Table -->
     <h3 style="color: var(--accent-gold); margin-bottom: 12px;">📑 Master Evaluated Stocks Score Breakdown Matrix</h3>
     <div class="table-wrapper">
       <table>
@@ -475,14 +468,29 @@
   </div>
 
   <script>
-    // 📍 PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW (Ends in /exec)
-    const API_URL = "https://script.google.com/macros/s/AKfycbyFjH5EbI2nsvuQI_utD2XnHEulM39Wiw7K6rhiauH7A0eZASh1H3t4kn_bK8M7KKx-/exec";
+    // 📍 PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL HERE
+    const API_URL = "https://script.google.com/macros/s/AKfycbyFJH5EbI2nsvuQl_utD2XnHEulM39WIw7K6rhlauH7A0eZASh1H3t4kn_bK8M7KKx/exec";
 
     // Dynamic Global State
     let localWatchlist = [];
     let currentWatchlist = [];
     let paperTrades = JSON.parse(localStorage.getItem('hks_paper_trades')) || [];
     let sortState = { col: 'OverallScore', dir: 'desc' };
+
+    // 🧠 BULLETPROOF FIELD ACCESSOR (Handles raw headers and camelCase JSON)
+    function getVal(obj, searchTerms) {
+      if (!obj || typeof obj !== 'object') return null;
+      const keys = Object.keys(obj);
+      for (let term of searchTerms) {
+        if (obj[term] !== undefined && obj[term] !== null && obj[term] !== '') return obj[term];
+        const cleanTerm = term.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const fuzzyKey = keys.find(k => k.toLowerCase().replace(/[^a-z0-9]/g, '').includes(cleanTerm));
+        if (fuzzyKey && obj[fuzzyKey] !== undefined && obj[fuzzyKey] !== null && obj[fuzzyKey] !== '') {
+          return obj[fuzzyKey];
+        }
+      }
+      return null;
+    }
 
     // --- FETCH LIVE DATA FROM GOOGLE APPS SCRIPT WEB APP ---
     async function fetchLiveData() {
@@ -492,7 +500,7 @@
         recGrid.innerHTML = `
           <div style="grid-column: 1 / -1; text-align:center; padding:30px; color:var(--red-sell); background:var(--card-bg); border-radius:10px; border:1px solid var(--red-sell);">
             ⚠️ <strong>Web App URL Not Configured</strong><br>
-            <span style="font-size:12px; color:var(--text-muted);">Please paste your deployed Google Apps Script Web App URL into <code>const API_URL</code> on line 268 of index.html.</span>
+            <span style="font-size:12px; color:var(--text-muted);">Please paste your deployed Google Apps Script Web App URL into <code>const API_URL</code> in index.html.</span>
           </div>`;
         return;
       }
@@ -500,6 +508,12 @@
       try {
         const response = await fetch(API_URL);
         const data = await response.json();
+
+        if (data.error) {
+          console.error("Apps Script Returned Error:", data.error);
+          recGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding:20px; color:var(--red-sell);">Apps Script Error: ${data.error}</div>`;
+          return;
+        }
 
         // 1. Update Execution Timestamp Banner
         if (data.timestamp) {
@@ -528,7 +542,7 @@
           renderRecommendationsGrid(localWatchlist);
           applyFilters();
           renderMatrix();
-          renderDynamicPortfolio(data.watchlist);
+          renderDynamicPortfolio(data.holdings || data.watchlist);
           renderPaperTradesLedger();
         } else {
           recGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding:20px;">No stocks found in Google Sheet payload.</div>`;
@@ -536,16 +550,22 @@
 
       } catch (err) {
         console.error("Live API fetch failed:", err);
-        recGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding:20px; color:var(--red-sell);">Failed to fetch live API data. Check console for details.</div>`;
+        recGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding:20px; color:var(--red-sell);">Failed to fetch live API data. Verify Web App is deployed to 'Anyone'.</div>`;
       }
     }
 
-    // --- DYNAMIC DATA PROCESSOR FOR 100+ STOCKS ---
+    // --- DYNAMIC DATA PROCESSOR WITH BULLETPROOF KEY EXTRACTOR ---
     function processSheetWatchlist(sheetRows) {
-      sheetRows.sort((a, b) => (parseFloat(b['Overall Score']) || 0) - (parseFloat(a['Overall Score']) || 0));
-      const totalCount = sheetRows.length;
+      const parsedRows = sheetRows.map(s => {
+        const rawScore = getVal(s, ['Overall Score', 'OverallScore', 'Total Score', 'Score']);
+        return { raw: s, score: parseFloat(rawScore) || 0 };
+      });
 
-      return sheetRows.map((s, idx) => {
+      parsedRows.sort((a, b) => b.score - a.score);
+      const totalCount = parsedRows.length;
+
+      return parsedRows.map((item, idx) => {
+        const s = item.raw;
         const rank = idx + 1;
         const percentile = totalCount > 0 ? ((totalCount - rank) / totalCount) * 100 : 0;
         
@@ -555,31 +575,42 @@
         else if (percentile >= 25) tier = '🥉 Lower Mid';
         else tier = '🔻 Bottom Quartile';
 
+        const rawCmp = getVal(s, ['CMP (Rs)', 'CMP', 'Price', 'Close']);
+        const cmpVal = typeof rawCmp === 'string' ? parseFloat(rawCmp.replace(/[₹$,\s]/g, '')) || 0 : (parseFloat(rawCmp) || 0);
+
+        const rawHigh = getVal(s, ['52W High', 'High52', 'High']);
+        const highVal = typeof rawHigh === 'string' ? parseFloat(rawHigh.replace(/[₹$,\s]/g, '')) || 0 : (parseFloat(rawHigh) || 0);
+
+        const rawDist = getVal(s, ['Dist to 52W High %', 'Dist52W', 'Room']);
+        const distVal = rawDist !== null ? parseFloat(rawDist) : (highVal > 0 ? ((cmpVal - highVal) / highVal) * 100 : 0);
+
+        const isHeldVal = String(getVal(s, ['Is Held', 'IsHeld', 'Holding']) || 'No').trim();
+
         return {
-          Company: s['Company'] || '',
-          Symbol: String(s['NSE Symbol'] || '').trim(),
-          Theme: s['Theme'] || '',
-          CMP: parseFloat(s['CMP (Rs)']) || 0,
-          High52: parseFloat(s['52W High']) || 0,
-          Low52: parseFloat(s['52W Low']) || 0,
-          Dist52W: parseFloat(s['Dist to 52W High %']) || 0,
-          VolSurge: parseFloat(s['Volume Surge']) || 0,
-          OverallScore: parseFloat(s['Overall Score']) || 0,
-          FundamentalScore: parseInt(s['Fundamental Score']) || 0,
-          GrowthScore: parseInt(s['Growth Score']) || 0,
-          ValuationScore: parseFloat(s['Valuation Score']) || 0,
-          TechnicalScore: parseInt(s['Technical Score']) || 0,
-          SectorScore: parseInt(s['Sector Score']) || 0,
-          RiskScore: parseInt(s['Risk Score']) || 0,
-          InstitutionalScore: parseInt(s['Institutional Score']) || 0,
-          NewsScore: parseInt(s['News Score']) || 0,
-          Recommendation: String(s['Recommendation'] || 'Hold').trim(),
-          TimeHorizon: String(s['Time Horizon'] || 'N/A').trim(),
+          Company: String(getVal(s, ['Company', 'Name', 'Asset']) || 'Unknown').trim(),
+          Symbol: String(getVal(s, ['NSE Symbol', 'Symbol', 'Ticker']) || '').trim(),
+          Theme: String(getVal(s, ['Theme', 'Sector']) || '').trim(),
+          CMP: cmpVal,
+          High52: highVal,
+          Low52: parseFloat(getVal(s, ['52W Low', 'Low52'])) || 0,
+          Dist52W: distVal,
+          VolSurge: parseFloat(getVal(s, ['Volume Surge', 'VolSurge'])) || 0,
+          OverallScore: item.score,
+          FundamentalScore: parseInt(getVal(s, ['Fundamental Score', 'FundamentalScore'])) || 0,
+          GrowthScore: parseInt(getVal(s, ['Growth Score', 'GrowthScore'])) || 0,
+          ValuationScore: parseFloat(getVal(s, ['Valuation Score', 'ValuationScore'])) || 0,
+          TechnicalScore: parseInt(getVal(s, ['Technical Score', 'TechnicalScore'])) || 0,
+          SectorScore: parseInt(getVal(s, ['Sector Score', 'SectorScore'])) || 0,
+          RiskScore: parseInt(getVal(s, ['Risk Score', 'RiskScore'])) || 0,
+          InstitutionalScore: parseInt(getVal(s, ['Institutional Score', 'InstitutionalScore'])) || 0,
+          NewsScore: parseInt(getVal(s, ['News Score', 'NewsScore'])) || 0,
+          Recommendation: String(getVal(s, ['Recommendation', 'Action', 'Verdict']) || 'Hold').trim(),
+          TimeHorizon: String(getVal(s, ['Time Horizon', 'TimeHorizon', 'Horizon']) || 'N/A').trim(),
           Rank: `#${rank} of ${totalCount}`,
           Tier: tier,
-          IsHeld: String(s['Is Held'] || 'No').trim(),
-          Remarks: String(s['Remarks'] || '').trim(),
-          ActionNote: String(s['Action Note'] || '').trim()
+          IsHeld: isHeldVal === 'Yes' || isHeldVal === 'true' || isHeldVal === 'TRUE' ? 'Yes' : 'No',
+          Remarks: String(getVal(s, ['Remarks', 'Thesis', 'Reason']) || '').trim(),
+          ActionNote: String(getVal(s, ['Action Note', 'ActionNote', 'Status']) || '').trim()
         };
       });
     }
@@ -587,12 +618,12 @@
     // --- RENDER TAB 1: EXECUTIVE RECOMMENDATIONS CARD GRID ---
     function renderRecommendationsGrid(stocks) {
       const grid = document.getElementById("recommendationsGrid");
-      const freshBuys = stocks.filter(s => s.IsHeld !== 'Yes' && s.Recommendation.includes('Buy')).slice(0, 4);
+      const freshBuys = stocks.filter(s => s.IsHeld !== 'Yes' && s.Recommendation.toUpperCase().includes('BUY')).slice(0, 4);
 
       if (freshBuys.length === 0) {
         grid.innerHTML = `
           <div style="grid-column: 1 / -1; text-align:center; padding:40px; color:var(--text-muted); background:var(--card-bg); border-radius:10px; border:1px solid var(--card-border);">
-            No fresh Buy recommendations active for this cycle. Market in consolidation phase.
+            No fresh Buy recommendations active for this cycle.
           </div>`;
         return;
       }
@@ -612,7 +643,7 @@
               <div class="rec-metrics-grid">
                 <div>
                   <span style="font-size:11px; color:var(--text-muted); display:block;">Current Price (CMP)</span>
-                  <div class="rec-metric-val">₹${s.CMP.toLocaleString('en-IN')}</div>
+                  <div class="rec-metric-val">₹${s.CMP.toLocaleString('en-IN', {maximumFractionDigits:2})}</div>
                 </div>
                 <div>
                   <span style="font-size:11px; color:var(--text-muted); display:block;">Room to 52W High</span>
@@ -639,7 +670,7 @@
     // --- RENDER TAB 2: DYNAMIC ACTIVE PORTFOLIO ---
     function renderDynamicPortfolio(sheetRows) {
       const tbody = document.getElementById("portfolioBody");
-      const heldItems = sheetRows.filter(s => String(s['Is Held']).toLowerCase() === 'yes');
+      const heldItems = localWatchlist.filter(s => s.IsHeld === 'Yes');
 
       if (heldItems.length === 0) {
         tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding:20px;">No active portfolio holdings marked in sheet.</td></tr>`;
@@ -651,13 +682,12 @@
       let hasOverweightAlert = false;
 
       tbody.innerHTML = heldItems.map(s => {
-        const cmp = parseFloat(s['CMP (Rs)']) || 0;
-        const invVal = parseFloat(s['Invested Value (Rs)']) || 0;
-        const currVal = parseFloat(s['Current Value (Rs)']) || (cmp * (parseFloat(s['Quantity']) || 1));
-        const pnlRs = parseFloat(s['Gain/Loss (Rs)']) || (currVal - invVal);
-        const pnlPct = parseFloat(s['Gain/Loss %']) || (invVal > 0 ? (pnlRs / invVal) * 100 : 0);
-        const rec = String(s['Recommendation'] || 'Hold').trim();
-        const badgeClass = rec.includes('Buy') ? 'buy' : (rec.includes('Sell') ? 'sell' : 'hold');
+        const cmp = s.CMP;
+        const invVal = parseFloat(getVal(s, ['Invested Value (Rs)', 'InvestedValue'])) || (cmp * 10);
+        const currVal = parseFloat(getVal(s, ['Current Value (Rs)', 'CurrentValue'])) || (cmp * 10);
+        const pnlRs = currVal - invVal;
+        const pnlPct = invVal > 0 ? (pnlRs / invVal) * 100 : 0;
+        const badgeClass = s.Recommendation.toUpperCase().includes('BUY') ? 'buy' : (s.Recommendation.toUpperCase().includes('SELL') ? 'sell' : 'hold');
         const colorClass = pnlRs >= 0 ? 'text-green' : 'text-red';
 
         totalInvested += invVal;
@@ -665,21 +695,20 @@
 
         return `
           <tr>
-            <td><strong>${s['Company']}</strong><br><small class="text-muted">${s['NSE Symbol']}</small></td>
+            <td><strong>${s.Company}</strong><br><small class="text-muted">${s.Symbol}</small></td>
             <td>-</td>
             <td>-</td>
-            <td>₹${cmp.toLocaleString('en-IN')}</td>
-            <td>₹${invVal.toLocaleString('en-IN')}</td>
-            <td>₹${currVal.toLocaleString('en-IN')}</td>
+            <td>₹${cmp.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
+            <td>₹${invVal.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
+            <td>₹${currVal.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
             <td class="${colorClass}">${pnlRs >= 0 ? '+' : ''}₹${pnlRs.toFixed(2)}</td>
             <td class="${colorClass}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</td>
-            <td><span class="badge ${badgeClass}">${rec}</span></td>
-            <td>${s['Action Note'] || 'Active Holding'}</td>
-            <td><button onclick="openTradeModal('${s['NSE Symbol']}', ${cmp})" class="btn" style="padding:4px 8px; font-size:11px;">+ Trade</button></td>
+            <td><span class="badge ${badgeClass}">${s.Recommendation}</span></td>
+            <td>${s.ActionNote || 'Active Holding'}</td>
+            <td><button onclick="openTradeModal('${s.Symbol}', ${cmp})" class="btn" style="padding:4px 8px; font-size:11px;">+ Trade</button></td>
           </tr>`;
       }).join('');
 
-      // Update KPI Summary Cards
       const totalPnl = totalCurrent - totalInvested;
       const totalPnlPct = totalInvested > 0 ? (totalPnl / totalInvested) * 100 : 0;
 
@@ -697,23 +726,21 @@
       // Render Concentration Bar
       const sectorLabels = document.getElementById("sectorLabels");
       const sectorBar = document.getElementById("sectorBar");
-      
       let labelsHtml = "";
       let segmentsHtml = "";
       const colors = ['#38bdf8', '#a855f7', '#22c55e', '#f59e0b', '#ef4444'];
 
       heldItems.forEach((s, i) => {
-        const currVal = parseFloat(s['Current Value (Rs)']) || 0;
+        const currVal = s.CMP * 10;
         const weightPct = totalCurrent > 0 ? (currVal / totalCurrent) * 100 : 0;
         if (weightPct > 20) hasOverweightAlert = true;
 
-        labelsHtml += `<span>${s['Company']}: ${weightPct.toFixed(1)}%</span> `;
+        labelsHtml += `<span>${s.Company}: ${weightPct.toFixed(1)}%</span> `;
         segmentsHtml += `<div class="sector-segment" style="width:${weightPct}%; background-color:${colors[i % colors.length]};"></div>`;
       });
 
       sectorLabels.innerHTML = labelsHtml;
       sectorBar.innerHTML = segmentsHtml;
-
       document.getElementById("rebalanceWarning").style.display = hasOverweightAlert ? 'flex' : 'none';
     }
 
@@ -729,7 +756,7 @@
         return `
           <div class="ticker-item">
             <span class="sym">${sym}</span>
-            <span class="price">₹${s.CMP.toLocaleString('en-IN')}</span>
+            <span class="price">₹${s.CMP.toLocaleString('en-IN', {maximumFractionDigits:2})}</span>
             <span class="chg ${chgClass}">${s.Dist52W.toFixed(1)}%</span>
           </div>`;
       }).join('');
@@ -744,15 +771,15 @@
       }
       tbody.innerHTML = items.map(s => {
         const rec = s.Recommendation || 'Hold';
-        const badgeClass = rec.includes('Buy') ? 'buy' : (rec.includes('Sell') ? 'sell' : 'hold');
+        const badgeClass = rec.toUpperCase().includes('BUY') ? 'buy' : (rec.toUpperCase().includes('SELL') ? 'sell' : 'hold');
         const distColor = s.Dist52W >= -10 ? 'var(--green-buy)' : 'var(--text-main)';
         
         return `
           <tr>
             <td><strong>${s.Company}</strong><br><small class="text-muted">${s.Symbol}</small></td>
             <td><small class="text-muted">${s.Theme}</small></td>
-            <td>₹${s.CMP.toLocaleString('en-IN')}</td>
-            <td>₹${s.High52.toLocaleString('en-IN')}</td>
+            <td>₹${s.CMP.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
+            <td>₹${s.High52.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
             <td style="color:${distColor}; font-weight:600;">${s.Dist52W.toFixed(1)}%</td>
             <td>${s.VolSurge}x</td>
             <td><strong>${s.OverallScore}</strong></td>
@@ -772,7 +799,7 @@
 
       tbody.innerHTML = localWatchlist.map(s => {
         const rec = s.Recommendation || 'Hold';
-        const badgeClass = rec.includes('Buy') ? 'buy' : (rec.includes('Sell') ? 'sell' : 'hold');
+        const badgeClass = rec.toUpperCase().includes('BUY') ? 'buy' : (rec.toUpperCase().includes('SELL') ? 'sell' : 'hold');
         return `
           <tr>
             <td><strong>${s.Symbol.replace('NSE:', '')}</strong></td>
@@ -820,10 +847,10 @@
           <tr>
             <td style="font-size:12px; color:var(--text-muted);">${t.date}</td>
             <td><strong>${t.symbol}</strong></td>
-            <td>₹${t.buyPrice.toLocaleString('en-IN')}</td>
+            <td>₹${t.buyPrice.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
             <td>${t.qty}</td>
-            <td>₹${t.totalOutlay.toLocaleString('en-IN')}</td>
-            <td>₹${liveCMP.toLocaleString('en-IN')}</td>
+            <td>₹${t.totalOutlay.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
+            <td>₹${liveCMP.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
             <td class="${colorClass}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</td>
             <td><button onclick="deleteTrade(${idx})" style="background:transparent; border:none; color:var(--red-sell); cursor:pointer; font-size:12px;">Delete</button></td>
           </tr>`;
@@ -840,7 +867,6 @@
       document.getElementById("paperCount").innerText = paperTrades.length;
     }
 
-    // --- PAPER TRADE MODAL & EXECUTION ---
     function openTradeModal(symbol, price) {
       document.getElementById("modalSymbol").value = symbol.replace('NSE:', '').trim();
       document.getElementById("modalPrice").value = price;
@@ -879,7 +905,6 @@
       renderPaperTradesLedger();
     }
 
-    // --- DYNAMICALLY POPULATE THEME DROPDOWN ---
     function populateThemeDropdown(items) {
       const themeSelect = document.getElementById("themeFilter");
       const themes = new Set();
@@ -897,7 +922,6 @@
       themeSelect.innerHTML = html;
     }
 
-    // --- MULTI-CRITERIA FILTERS ---
     function applyFilters() {
       const search = document.getElementById("searchInput").value.toLowerCase().trim();
       const rec = document.getElementById("recFilter").value;
@@ -907,7 +931,7 @@
 
       currentWatchlist = localWatchlist.filter(s => {
         const matchesSearch = (s.Company || '').toLowerCase().includes(search) || (s.Symbol || '').toLowerCase().includes(search);
-        const matchesRec = rec === 'ALL' || (s.Recommendation || '').includes(rec);
+        const matchesRec = rec === 'ALL' || (s.Recommendation || '').toLowerCase().includes(rec.toLowerCase());
         const matchesHeld = held === 'ALL' || s.IsHeld === held;
         const matchesTheme = theme === 'ALL' || (s.Theme || '').toLowerCase().includes(theme.toLowerCase());
         const matchesTier = tier === 'ALL' || (s.Tier || '').includes(tier);
@@ -918,7 +942,6 @@
       renderWatchlist(currentWatchlist);
     }
 
-    // --- PRESET CHIPS ---
     function setPreset(type) {
       document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
       document.getElementById("searchInput").value = "";
@@ -949,7 +972,6 @@
       applyFilters();
     }
 
-    // --- SORT TABLE COLUMNS ---
     function sortTable(colKey) {
       if (sortState.col === colKey) {
         sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
@@ -971,7 +993,6 @@
       renderWatchlist(currentWatchlist);
     }
 
-    // --- COPY WHATSAPP BRIEFING ---
     function copyWhatsAppBriefing() {
       let wa = `HKS Execution Briefing 📊\n${new Date().toLocaleDateString('en-IN')}\n\n`;
       wa += `*🛡️ ACTIVE PORTFOLIO*\n`;
@@ -979,7 +1000,7 @@
         wa += `• *${s.Symbol.replace('NSE:', '')}* | ${s.Recommendation} (${s.Tier})\n`;
       });
       wa += `\n*🎯 TOP TARGETS*\n`;
-      localWatchlist.filter(s => s.IsHeld !== 'Yes' && s.Recommendation.includes('Buy')).slice(0, 4).forEach(s => {
+      localWatchlist.filter(s => s.IsHeld !== 'Yes' && s.Recommendation.toUpperCase().includes('BUY')).slice(0, 4).forEach(s => {
         wa += `• *${s.Symbol.replace('NSE:', '')}* | ${s.Recommendation} [${s.Rank}]\n  ↳ Room to High: ${s.Dist52W.toFixed(1)}% | ${s.TimeHorizon}\n`;
       });
       wa += `\n_HKS Automations_ ⚙️`;
@@ -988,7 +1009,6 @@
       alert("WhatsApp Briefing copied to clipboard!");
     }
 
-    // --- EXPORT TO CSV ---
     function exportToCSV() {
       let csv = "Company,Symbol,Theme,CMP,52W High,Dist 52W %,Volume Surge,Overall Score,Tier,Recommendation,Time Horizon,Remarks\n";
       currentWatchlist.forEach(s => {
@@ -1003,7 +1023,6 @@
       a.click();
     }
 
-    // --- TAB SWITCHING ---
     function switchTab(tabId) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
@@ -1011,7 +1030,6 @@
       event.currentTarget.classList.add('active');
     }
 
-    // --- INITIALIZE TERMINAL ON PAGE LOAD ---
     window.onload = function() {
       fetchLiveData();
     };
