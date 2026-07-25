@@ -11,6 +11,7 @@
       --card-border: #334155;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
+      --accent-gold: #c9a84c;
       --accent-blue: #38bdf8;
       --green-buy: #22c55e;
       --amber-hold: #f59e0b;
@@ -24,58 +25,62 @@
     /* Top Status & Market Benchmark Bar */
     .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; background: var(--card-bg); border: 1px solid var(--card-border); padding: 14px 20px; border-radius: 10px; margin-bottom: 12px; gap: 15px; }
     .brand { font-size: 18px; font-weight: 700; color: var(--text-main); }
-    .brand span { color: var(--accent-blue); }
+    .brand span { color: var(--accent-gold); }
     
     .benchmarks { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; font-weight: 600; align-items: center; }
     .benchmark-item { background: #0f172a; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--card-border); }
-    
-    /* Live Pulse LED */
-    .live-pulse { display: inline-block; width: 8px; height: 8px; background-color: var(--green-buy); border-radius: 50%; margin-right: 6px; box-shadow: 0 0 8px var(--green-buy); animation: pulse 1.5s infinite; }
-    @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.2); } 100% { opacity: 1; transform: scale(1); } }
-
     .timestamp-badge { background-color: #0f172a; border: 1px solid var(--accent-blue); color: var(--accent-blue); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
 
     /* --- HORIZONTAL MOVING TICKER TAPE (PAUSES ON HOVER) --- */
     .ticker-wrap { width: 100%; overflow: hidden; background-color: #0b1120; border: 1px solid var(--card-border); border-radius: 8px; padding: 10px 0; margin-bottom: 20px; white-space: nowrap; }
-    .ticker-move { display: inline-block; white-space: nowrap; animation: tickerAnimation 120s linear infinite; }
+    .ticker-move { display: inline-block; white-space: nowrap; animation: tickerAnimation 100s linear infinite; }
     .ticker-wrap:hover .ticker-move { animation-play-state: paused; cursor: pointer; }
     @keyframes tickerAnimation { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
     
     .ticker-item { display: inline-block; padding: 0 24px; font-size: 13px; font-weight: 600; border-right: 1px solid var(--card-border); }
     .ticker-item .sym { color: var(--text-main); margin-right: 6px; }
-    .ticker-item .price { color: var(--accent-blue); margin-right: 6px; }
+    .ticker-item .price { color: var(--accent-gold); margin-right: 6px; }
     .ticker-item .chg.up { color: var(--green-buy); }
     .ticker-item .chg.down { color: var(--red-sell); }
 
-    /* Price Flicker Animations */
-    .flash-up { animation: flashGreen 0.8s ease-out; }
-    .flash-down { animation: flashRed 0.8s ease-out; }
-    @keyframes flashGreen { 0% { background-color: rgba(34, 197, 94, 0.4); color: #fff; } 100% { background-color: transparent; } }
-    @keyframes flashRed { 0% { background-color: rgba(239, 68, 68, 0.4); color: #fff; } 100% { background-color: transparent; } }
-
     /* Navigation Tabs */
-    .nav-tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px; }
-    .tab-btn { background: transparent; border: none; color: var(--text-muted); font-size: 14px; font-weight: 600; padding: 10px 18px; cursor: pointer; border-radius: 6px; transition: all 0.2s; }
-    .tab-btn.active, .tab-btn:hover { background-color: var(--card-bg); color: var(--accent-blue); }
+    .nav-tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px; overflow-x: auto; }
+    .tab-btn { background: transparent; border: none; color: var(--text-muted); font-size: 14px; font-weight: 600; padding: 10px 18px; cursor: pointer; border-radius: 6px; transition: all 0.2s; white-space: nowrap; }
+    .tab-btn.active, .tab-btn:hover { background-color: var(--card-bg); color: var(--accent-gold); }
 
     .tab-content { display: none; }
     .tab-content.active { display: block; }
+
+    /* Card Grid for Recommendations */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 20px; }
+    .rec-card { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color 0.2s; }
+    .rec-card:hover { border-color: var(--accent-gold); }
+    .rec-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+    .rec-card-title { font-size: 17px; font-weight: 700; color: #fff; }
+    .rec-card-sub { font-size: 12px; color: var(--text-muted); font-family: monospace; }
+    
+    .rec-metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 0; border-top: 1px solid var(--card-border); border-bottom: 1px solid var(--card-border); margin: 12px 0; }
+    .rec-metric-val { font-size: 16px; font-weight: 700; color: #fff; margin-top: 2px; }
+
+    .thesis-box { background-color: #0f172a; border: 1px solid var(--card-border); border-radius: 6px; padding: 12px; font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
 
     /* Controls Bar: Filters & Search */
     .controls-card { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 16px; margin-bottom: 20px; }
     .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 12px; }
     
     input, select { width: 100%; background-color: #0f172a; border: 1px solid var(--card-border); color: var(--text-main); padding: 8px 12px; border-radius: 6px; font-size: 13px; outline: none; }
-    input:focus, select:focus { border-color: var(--accent-blue); }
+    input:focus, select:focus { border-color: var(--accent-gold); }
 
     .controls-action-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #2a374e; }
     .preset-chips { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip { background: #0f172a; border: 1px solid var(--card-border); color: var(--text-muted); font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 20px; cursor: pointer; transition: 0.2s; }
-    .chip.active, .chip:hover { border-color: var(--accent-blue); color: var(--accent-blue); background: rgba(56, 189, 248, 0.1); }
+    .chip.active, .chip:hover { border-color: var(--accent-gold); color: var(--accent-gold); background: rgba(201, 168, 76, 0.1); }
 
     .action-btns { display: flex; gap: 8px; }
-    .btn { background: #0f172a; border: 1px solid var(--accent-blue); color: var(--accent-blue); font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 6px; cursor: pointer; transition: 0.2s; }
-    .btn:hover { background: var(--accent-blue); color: #0f172a; }
+    .btn { background: #0f172a; border: 1px solid var(--accent-gold); color: var(--accent-gold); font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+    .btn:hover { background: var(--accent-gold); color: #0f172a; }
+    .btn-green { background: #22c55e; border: 1px solid #22c55e; color: #fff; font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 6px; cursor: pointer; width: 100%; text-align: center; }
+    .btn-green:hover { background: #16a34a; }
 
     /* Summary KPI Cards */
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
@@ -83,14 +88,19 @@
     .kpi-card h4 { font-size: 12px; color: var(--text-muted); text-transform: uppercase; }
     .kpi-card .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
 
+    /* Alert Banner */
+    .alert-banner { background: rgba(239, 68, 68, 0.1); border: 1px solid var(--red-sell); color: var(--red-sell); padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+
     /* Tables */
     .table-wrapper { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; overflow-x: auto; margin-bottom: 20px; }
     table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
     th { background-color: #0f172a; color: var(--text-muted); padding: 12px 14px; border-bottom: 2px solid var(--card-border); font-size: 11px; text-transform: uppercase; cursor: pointer; user-select: none; }
-    th:hover { color: var(--accent-blue); }
+    th:hover { color: var(--accent-gold); }
     td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); }
     tr:hover { background-color: #273549; }
-    .briefing-card tr:hover { background-color: #e2e8f0 !important; }
+
+    /* Fix table row hover inside white briefing / modal boxes */
+    .light-card tr:hover { background-color: #f1f5f9 !important; }
 
     /* Badges */
     .badge { padding: 3px 8px; border-radius: 4px; font-weight: 700; font-size: 11px; display: inline-block; }
@@ -99,10 +109,10 @@
     .badge.sell { background: rgba(239, 68, 68, 0.15); color: var(--red-sell); border: 1px solid var(--red-sell); }
     .badge.rank { background: rgba(168, 85, 247, 0.15); color: var(--purple-rank); border: 1px solid var(--purple-rank); }
 
-    /* Logic & Briefings Grid Layout */
+    /* Logic Grid Layout */
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-bottom: 24px; }
     .logic-box { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 20px; }
-    .logic-box h3 { color: var(--accent-blue); margin-bottom: 14px; font-size: 16px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px; }
+    .logic-box h3 { color: var(--accent-gold); margin-bottom: 14px; font-size: 16px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px; }
     .logic-item { margin-bottom: 12px; }
     .logic-item strong { color: var(--text-main); font-size: 13px; }
     .logic-item p { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
@@ -116,45 +126,120 @@
     .sector-progress { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: #0f172a; margin-top: 8px; }
     .sector-segment { height: 100%; }
 
-    /* Briefing Box Styling */
-    .briefing-card { background: #ffffff; color: #2c3e50; padding: 24px; border-radius: 8px; border: 1px solid #e0e0e0; margin-bottom: 20px; }
-    .briefing-card h2, .briefing-card h3 { color: #2c3e50; }
-    .briefing-card table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    .briefing-card th { background-color: #f8f9fa; color: #495057; text-align: left; padding: 10px; border-bottom: 2px solid #dee2e6; }
-    .briefing-card td { padding: 10px; border-bottom: 1px solid #ecf0f1; color: #2c3e50; }
-    .wa-preview { background-color: #0f172a; border: 1px solid var(--card-border); border-radius: 8px; padding: 16px; font-family: monospace; font-size: 12px; color: #a7f3d0; white-space: pre-wrap; line-height: 1.6; }
+    /* Modal Overlay */
+    .modal-overlay { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 1000; }
+    .modal-card { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; width: 100%; max-width: 450px; padding: 24px; }
   </style>
 </head>
 <body>
 
-  <!-- Top Status Bar with Live Indicator -->
+  <!-- Top Status & Market Overview Bar -->
   <div class="top-bar">
-    <div class="brand">⚙️ <span>HKS Automations</span> | Live Investment Terminal</div>
+    <div class="brand">⚙️ <span>HKS Automations</span> | Investment Terminal</div>
     <div class="benchmarks">
-       <div class="benchmark-item">NIFTY 50: <span class="text-green" id="niftyVal">24,530.20 (+0.4%)</span></div>
-       <div class="benchmark-item">SENSEX: <span class="text-green" id="sensexVal">80,420.15 (+0.3%)</span></div>
-       <div class="benchmark-item">Market Sentiment: <span class="text-green">🟢 Bullish Momentum</span></div>
-       <div class="timestamp-badge">Updated: 2026-07-25 00:47:31 IST</div>
+      <div class="benchmark-item">NIFTY 50: <span class="text-green" id="niftyVal">Loading...</span></div>
+      <div class="benchmark-item">SENSEX: <span class="text-green" id="sensexVal">Loading...</span></div>
+      <div class="benchmark-item">Market Sentiment: <span class="text-green">🟢 Bullish Momentum</span></div>
+      <div class="timestamp-badge" id="lastUpdated">Updated: Loading...</div>
+      <button class="btn" onclick="fetchLiveData()">↻ Sync Sheet</button>
     </div>
   </div>
 
   <!-- HORIZONTAL MOVING STOCK TICKER TAPE (PAUSES ON HOVER) -->
   <div class="ticker-wrap">
     <div class="ticker-move" id="tickerContent">
-      <!-- Generated dynamically by JS -->
+      <div class="ticker-item"><span class="sym">LOADING MARKET TICKER DATA...</span></div>
     </div>
   </div>
 
   <!-- Navigation Tabs -->
   <div class="nav-tabs">
-    <button class="tab-btn active" onclick="switchTab('watchlist')">🎯 Watchlist & Screening</button>
+    <button class="tab-btn active" onclick="switchTab('recommendations')">🎯 Weekly Recommendations</button>
     <button class="tab-btn" onclick="switchTab('portfolio')">🛡️ Active Portfolio</button>
-    <button class="tab-btn" onclick="switchTab('briefing')">📧 Weekly AI Briefings</button>
-    <button class="tab-btn" onclick="switchTab('logic')">📐 Logic & Engine Rules</button>
+    <button class="tab-btn" onclick="switchTab('watchlist')">📊 Master Watchlist</button>
+    <button class="tab-btn" onclick="switchTab('ledger')">📓 Paper Trade Ledger</button>
+    <button class="tab-btn" onclick="switchTab('logic')">🧠 Engine Logic</button>
   </div>
 
-  <!-- TAB 1: WATCHLIST & SCREENING -->
-  <div id="watchlist" class="tab-content active">
+  <!-- TAB 1: WEEKLY RECOMMENDATIONS (EXECUTIVE CARD GRID) -->
+  <div id="recommendations" class="tab-content active">
+    <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">
+      Top actionable buy signals generated for fresh capital allocation, ranked dynamically by composite score.
+    </p>
+    <div class="card-grid" id="recommendationsGrid">
+      <div style="grid-column: 1 / -1; text-align:center; padding:40px; color:var(--accent-gold);">
+        ⚡ Connecting to Google Sheets API & Fetching Top Fresh Buy Targets...
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ACTIVE PORTFOLIO -->
+  <div id="portfolio" class="tab-content">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <h4>Current Portfolio Value</h4>
+        <div class="val" id="portVal">₹0.00</div>
+      </div>
+      <div class="kpi-card">
+        <h4>Total Capital Invested</h4>
+        <div class="val" id="portInvested">₹0.00</div>
+      </div>
+      <div class="kpi-card">
+        <h4>Unrealized P&L (₹)</h4>
+        <div class="val" id="portPnlRs">₹0.00</div>
+      </div>
+      <div class="kpi-card">
+        <h4>Unrealized P&L (%)</h4>
+        <div class="val" id="portPnlPct">0.00%</div>
+      </div>
+      <div class="kpi-card">
+        <h4>Portfolio Alpha vs Nifty 50</h4>
+        <div class="val text-green">+2.4% (Outperforming)</div>
+      </div>
+    </div>
+
+    <!-- Position Sizing & Rebalancing Warning Banner -->
+    <div class="alert-banner" id="rebalanceWarning" style="display:none;">
+      ⚠️ Position Sizing Alert: One or more portfolio assets exceed the 20% concentration threshold. Consider rebalancing into fresh buy targets.
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Asset</th>
+            <th>Qty</th>
+            <th>Buy Price</th>
+            <th>Live CMP</th>
+            <th>Invested</th>
+            <th>Current Value</th>
+            <th>P&L (₹)</th>
+            <th>P&L (%)</th>
+            <th>AI Verdict</th>
+            <th>Action Note / Status</th>
+            <th>Paper Trade</th>
+          </tr>
+        </thead>
+        <tbody id="portfolioBody">
+          <tr><td colspan="11" style="text-align:center; padding:20px;">Loading Active Holdings...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Sector Allocation Summary -->
+    <div class="logic-box sector-bar-container">
+      <h3>📊 Portfolio Sector Concentration Breakdown</h3>
+      <div style="font-size:13px; color:var(--text-muted); display:flex; justify-content:space-between; margin-bottom:6px;" id="sectorLabels">
+        <span>Loading sector breakdown...</span>
+      </div>
+      <div class="sector-progress" id="sectorBar">
+        <div class="sector-segment" style="width: 100%; background-color: #334155;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: MASTER WATCHLIST -->
+  <div id="watchlist" class="tab-content">
     <!-- Filter Suite -->
     <div class="controls-card">
       <div class="filter-grid">
@@ -172,11 +257,6 @@
         </select>
         <select id="themeFilter" onchange="applyFilters()">
           <option value="ALL">All Themes / Sectors</option>
-          <option value="Automation">Automation</option>
-          <option value="Defence">Defence</option>
-          <option value="Energy">Energy Transition / Power</option>
-          <option value="Manufacturing">Manufacturing / Industrial</option>
-          <option value="Water">Water / Ecology</option>
         </select>
         <select id="tierFilter" onchange="applyFilters()">
           <option value="ALL">All Relative Quartiles</option>
@@ -196,7 +276,7 @@
           <div class="chip" id="chip-WARNINGS" onclick="setPreset('WARNINGS')">⚠️ Exit / Review Warnings</div>
         </div>
         <div class="action-btns">
-          <button class="btn" id="liveSimBtn" onclick="toggleLiveSimulator()">⚡ Live Ticker: OFF</button>
+          <button class="btn" onclick="copyWhatsAppBriefing()">📋 Copy Briefing</button>
           <button class="btn" onclick="exportToCSV()">📥 Export CSV</button>
         </div>
       </div>
@@ -218,216 +298,67 @@
             <th onclick="sortTable('Recommendation')">Verdict</th>
             <th>Horizon</th>
             <th>AI Thesis / Remarks</th>
+            <th>Action</th>
           </tr>
         </thead>
-        <tbody id="watchlistBody"></tbody>
+        <tbody id="watchlistBody">
+          <tr><td colspan="12" style="text-align:center; padding:20px;">Loading Watchlist Data...</td></tr>
+        </tbody>
       </table>
     </div>
   </div>
 
-  <!-- TAB 2: ACTIVE PORTFOLIO -->
-  <div id="portfolio" class="tab-content">
+  <!-- TAB 4: PAPER TRADING LEDGER -->
+  <div id="ledger" class="tab-content">
     <div class="kpi-grid">
       <div class="kpi-card">
-        <h4>Current Portfolio Value</h4>
-        <div class="val" id="portVal">₹57,354.00</div>
+        <h4>Virtual Starting Capital</h4>
+        <div class="val">₹10,00,000.00</div>
       </div>
       <div class="kpi-card">
-        <h4>Total Capital Invested</h4>
-        <div class="val">₹61,279.06</div>
+        <h4>Allocated Outlay</h4>
+        <div class="val" id="paperAllocated">₹0.00</div>
       </div>
       <div class="kpi-card">
-        <h4>Unrealized P&L (₹)</h4>
-        <div class="val text-red" id="portPnlRs">-₹3,925.06</div>
+        <h4>Available Cash Balance</h4>
+        <div class="val" id="paperCash">₹10,00,000.00</div>
       </div>
       <div class="kpi-card">
-        <h4>Unrealized P&L (%)</h4>
-        <div class="val text-red" id="portPnlPct">-6.41%</div>
+        <h4>Unrealized Paper P&L</h4>
+        <div class="val" id="paperUnrealized">₹0.00</div>
       </div>
+      <div class="kpi-card">
+        <h4>Executed Paper Trades</h4>
+        <div class="val" id="paperCount">0</div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="color:var(--accent-gold); font-size:16px;">📓 Simulated Active Paper Positions</h3>
     </div>
 
     <div class="table-wrapper">
       <table>
         <thead>
           <tr>
-            <th>Asset</th>
+            <th>Date</th>
+            <th>Symbol</th>
+            <th>Buy CMP (₹)</th>
             <th>Qty</th>
-            <th>Buy Price</th>
-            <th>Live CMP</th>
-            <th>Invested</th>
-            <th>Current Value</th>
-            <th>P&L (₹)</th>
-            <th>P&L (%)</th>
-            <th>AI Verdict</th>
-            <th>Action Note</th>
+            <th>Total Outlay (₹)</th>
+            <th>Live CMP (₹)</th>
+            <th>Unrealized P&L (%)</th>
+            <th>Action</th>
           </tr>
         </thead>
-        <tbody id="portfolioBody">
-          <tr>
-            <td><strong>VA Tech Wabag</strong><br><small class="text-muted">NSE:WABAG</small></td>
-            <td>16</td>
-            <td>₹2,220.82</td>
-            <td id="cmp-WABAG">₹2,041.20</td>
-            <td>₹35,533.12</td>
-            <td id="val-WABAG">₹32,659.20</td>
-            <td class="text-red" id="pnl-WABAG">-₹2,873.92</td>
-            <td class="text-red" id="pct-WABAG">-8.09%</td>
-            <td><span class="badge hold">Hold</span></td>
-            <td>Holding (-8%). AI Model says: Hold.</td>
-          </tr>
-          <tr>
-            <td><strong>Reliance Industries</strong><br><small class="text-muted">NSE:RELIANCE</small></td>
-            <td>2</td>
-            <td>₹1,263.60</td>
-            <td id="cmp-RELIANCE">₹1,278.00</td>
-            <td>₹2,527.20</td>
-            <td id="val-RELIANCE">₹2,556.00</td>
-            <td class="text-green" id="pnl-RELIANCE">+₹28.80</td>
-            <td class="text-green" id="pct-RELIANCE">+1.14%</td>
-            <td><span class="badge hold">Hold</span></td>
-            <td>Holding (1%). AI Model says: Hold.</td>
-          </tr>
-          <tr>
-            <td><strong>Siemens Ltd</strong><br><small class="text-muted">NSE:SIEMENS</small></td>
-            <td>6</td>
-            <td>₹3,869.79</td>
-            <td id="cmp-SIEMENS">₹3,689.80</td>
-            <td>₹23,218.74</td>
-            <td id="val-SIEMENS">₹22,138.80</td>
-            <td class="text-red" id="pnl-SIEMENS">-₹1,079.94</td>
-            <td class="text-red" id="pct-SIEMENS">-4.65%</td>
-            <td><span class="badge hold">Hold</span></td>
-            <td>Holding (-5%). AI Model says: Hold.</td>
-          </tr>
+        <tbody id="paperTradesBody">
+          <tr><td colspan="8" style="text-align:center; padding:20px; color:var(--text-muted);">No paper trades executed yet. Click "⚡ Paper Trade" on any recommendation to test execution.</td></tr>
         </tbody>
       </table>
     </div>
-
-    <!-- Sector Allocation Summary -->
-    <div class="logic-box sector-bar-container">
-      <h3>📊 Portfolio Concentration Breakdown</h3>
-      <div style="font-size:13px; color:var(--text-muted); display:flex; justify-content:space-between; margin-bottom:6px;">
-        <span>💧 Water Infrastructure (Wabag): 56.9%</span>
-        <span>⚙️ Industrial Automation (Siemens): 38.6%</span>
-        <span>⚡ Energy Transition (Reliance): 4.5%</span>
-      </div>
-      <div class="sector-progress">
-        <div class="sector-segment" style="width: 56.9%; background-color: #38bdf8;"></div>
-        <div class="sector-segment" style="width: 38.6%; background-color: #a855f7;"></div>
-        <div class="sector-segment" style="width: 4.5%; background-color: #22c55e;"></div>
-      </div>
-    </div>
   </div>
 
-  <!-- TAB 3: WEEKLY AI BRIEFING PREVIEW (EMAIL & WHATSAPP) -->
-  <div id="briefing" class="tab-content">
-    <div class="grid-2">
-      <!-- Email Briefing Preview -->
-      <div>
-        <h3 style="color: var(--accent-blue); margin-bottom: 12px;">📧 Weekly HTML Email Briefing Output</h3>
-        <div class="briefing-card">
-          <div style="border-bottom: 2px solid #2c3e50; padding-bottom: 12px; margin-bottom: 20px;">
-            <h2 style="margin: 0; color: #2c3e50; font-size: 20px;">HKS Intelligence: Weekly Execution Briefing</h2>
-            <small style="color: #7f8c8d;">Generated on 7/25/2026</small>
-          </div>
-          
-          <h3 style="color: #2980b9; margin-top: 15px; font-size: 16px;">🛡️ Active Portfolio Health</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Asset</th>
-                <th>AI Verdict & Rank</th>
-                <th>Status</th>
-                <th>Horizon</th>
-                <th>AI Thesis</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>VA Tech Wabag</strong><br><small style="color:#7f8c8d;">NSE:WABAG • #3 of 35</small></td>
-                <td><span style="color:#f39c12; font-weight:bold;">Hold</span><br><small style="color:#7f8c8d;">🏆 Top Quartile</small></td>
-                <td>Holding (-8%). AI Model says: Hold.</td>
-                <td>Core Hold (Quarterly Review)</td>
-                <td style="font-size:12px;">Strong order backlog including major SWRO desalination orders in the Middle East.</td>
-              </tr>
-              <tr>
-                <td><strong>Reliance Industries</strong><br><small style="color:#7f8c8d;">NSE:RELIANCE • #28 of 35</small></td>
-                <td><span style="color:#f39c12; font-weight:bold;">Hold</span><br><small style="color:#7f8c8d;">🔻 Bottom Quartile</small></td>
-                <td>Holding (1%). AI Model says: Hold.</td>
-                <td>Tactical Hold (Watch Technicals)</td>
-                <td style="font-size:12px;">Share price resilience despite market downturn; awaiting retail/Jio IPO updates.</td>
-              </tr>
-              <tr>
-                <td><strong>Siemens Ltd</strong><br><small style="color:#7f8c8d;">NSE:SIEMENS • #12 of 35</small></td>
-                <td><span style="color:#f39c12; font-weight:bold;">Hold</span><br><small style="color:#7f8c8d;">🥈 Upper Mid</small></td>
-                <td>Holding (-5%). AI Model says: Hold.</td>
-                <td>Core Hold (Quarterly Review)</td>
-                <td style="font-size:12px;">Steady order inflow across energy and smart mobility segments.</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <h3 style="color: #27ae60; margin-top: 20px; font-size: 16px;">🎯 Top Watchlist Targets (Absolute & Relative Leaders)</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Asset</th>
-                <th>Action & Rank</th>
-                <th>Room to 52W High</th>
-                <th>Horizon</th>
-                <th>AI Thesis</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>CG Power & Ind.</strong><br><small style="color:#7f8c8d;">NSE:CGPOWER • #1 of 35</small></td>
-                <td><span style="color:#27ae60; font-weight:bold;">Buy</span><br><small style="color:#7f8c8d;">🏆 Top Quartile</small></td>
-                <td>-11.5%</td>
-                <td>Long-Term Compounder</td>
-                <td style="font-size:12px;">Neutral news sentiment; annual results released and analyst estimates updated.</td>
-              </tr>
-              <tr>
-                <td><strong>Polycab India</strong><br><small style="color:#7f8c8d;">NSE:POLYCAB • #2 of 35</small></td>
-                <td><span style="color:#27ae60; font-weight:bold;">Buy</span><br><small style="color:#7f8c8d;">🏆 Top Quartile</small></td>
-                <td>-11.8%</td>
-                <td>Long-Term Compounder</td>
-                <td style="font-size:12px;">Positive earnings momentum supported by strong volume growth across cable segments.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- WhatsApp Briefing Output Card -->
-      <div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-          <h3 style="color: var(--accent-blue);">💬 WhatsApp Markdown Format</h3>
-          <button class="btn" onclick="copyWhatsAppBriefing()">📋 Copy Briefing</button>
-        </div>
-        <div class="wa-preview" id="waPreviewText">HKS Execution Briefing 📊
-7/25/2026
-
-*🛡️ HOLDINGS*
-• *WABAG* | Hold (🏆 Top Quartile)
-  ↳ Holding (-8%). AI Model says: Hold.
-• *RELIANCE* | Hold (🔻 Bottom Quartile)
-  ↳ Holding (1%). AI Model says: Hold.
-• *SIEMENS* | Hold (🥈 Upper Mid)
-  ↳ Holding (-5%). AI Model says: Hold.
-
-*🎯 TOP TARGETS (Absolute & Relative)*
-• *CGPOWER* | Buy [#1 of 35]
-  ↳ Room to High: -11.5% | Long-Term Compounder
-• *POLYCAB* | Buy [#2 of 35]
-  ↳ Room to High: -11.8% | Long-Term Compounder
-
-_See Email for full AI Thesis._
-_HKS Automations_ ⚙️</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 4: LOGIC & ENGINE RULES REVIEW -->
+  <!-- TAB 5: ENGINE LOGIC REVIEW -->
   <div id="logic" class="tab-content">
     <div class="grid-2">
       <!-- Left Column: Score Weights -->
@@ -484,7 +415,7 @@ _HKS Automations_ ⚙️</div>
     </div>
 
     <!-- Master Reference Matrix Table -->
-    <h3 style="color: var(--accent-blue); margin-bottom: 12px;">📑 Master Evaluated Stocks Score Breakdown Matrix</h3>
+    <h3 style="color: var(--accent-gold); margin-bottom: 12px;">📑 Master Evaluated Stocks Score Breakdown Matrix</h3>
     <div class="table-wrapper">
       <table>
         <thead>
@@ -502,59 +433,298 @@ _HKS Automations_ ⚙️</div>
             <th>Verdict</th>
           </tr>
         </thead>
-        <tbody id="matrixBody"></tbody>
+        <tbody id="matrixBody">
+          <tr><td colspan="11" style="text-align:center; padding:20px;">Loading Score Matrix...</td></tr>
+        </tbody>
       </table>
     </div>
   </div>
 
+  <!-- MODAL OVERLAY: EXECUTE PAPER TRADE -->
+  <div class="modal-overlay" id="tradeModal" style="display:none;">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--card-border); padding-bottom:12px; margin-bottom:16px;">
+        <h3 style="color:#fff; font-size:16px;">⚡ Execute Paper Trade</h3>
+        <button onclick="closeTradeModal()" style="background:transparent; border:none; color:var(--text-muted); cursor:pointer; font-size:18px;">✕</button>
+      </div>
+
+      <form onsubmit="handleExecuteTrade(event)">
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:4px;">Asset Symbol</label>
+          <input type="text" id="modalSymbol" readonly style="font-weight:700; color:var(--accent-gold);">
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+          <div>
+            <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:4px;">Buy Price (₹)</label>
+            <input type="number" step="0.01" id="modalPrice" required>
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:4px;">Quantity</label>
+            <input type="number" min="1" id="modalQty" value="10" required>
+          </div>
+        </div>
+
+        <div style="background:#0f172a; padding:12px; border-radius:6px; font-size:12px; color:var(--text-muted); margin-bottom:16px; border:1px solid var(--card-border);">
+          This order will be logged instantly in your local Paper Trade Ledger with real-time performance tracking against Google Sheet CMPs.
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button type="button" onclick="closeTradeModal()" class="btn" style="width:50%;">Cancel</button>
+          <button type="submit" class="btn-green" style="width:50%;">Confirm Buy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
-    // --- EMBEDDED LOCAL TEST DATA (35 EVALUATED STOCKS) ---
-    const localWatchlist = [
-      {"Company": "CG Power & Industrial Solutions", "Symbol": "NSE:CGPOWER", "Theme": "Manufacturing, Railways", "CMP": 867.7, "High52": 980.9, "Low52": 525.5, "Dist52W": -11.54, "VolSurge": 0.78, "OverallScore": 78.0, "FundamentalScore": 25, "GrowthScore": 15, "ValuationScore": 4.0, "TechnicalScore": 9, "SectorScore": 10, "RiskScore": 10, "InstitutionalScore": 2, "NewsScore": 3, "Recommendation": "Buy", "TimeHorizon": "Long-Term Compounder", "Rank": "#1 of 35", "Tier": "🏆 Top Quartile", "IsHeld": "No", "Remarks": "The news sentiment is neutral as the company's recent annual results and upcoming analyst meeting are balanced by concerns over high PE ratios."},
-      {"Company": "Polycab India", "Symbol": "NSE:POLYCAB", "Theme": "Infra, Cables", "CMP": 8935.0, "High52": 10126.0, "Low52": 6620.0, "Dist52W": -11.76, "VolSurge": 0.85, "OverallScore": 75.0, "FundamentalScore": 25, "GrowthScore": 15, "ValuationScore": 4.0, "TechnicalScore": 9, "SectorScore": 8, "RiskScore": 10, "InstitutionalScore": 2, "NewsScore": 2, "Recommendation": "Buy", "TimeHorizon": "Long-Term Compounder", "Rank": "#2 of 35", "Tier": "🏆 Top Quartile", "IsHeld": "No", "Remarks": "Positive earnings momentum supported by strong volume growth across cable and wire segments."},
-      {"Company": "VA Tech Wabag", "Symbol": "NSE:WABAG", "Theme": "Water, Ecology", "CMP": 2041.2, "High52": 2253.5, "Low52": 1033.0, "Dist52W": -8.71, "VolSurge": 0.92, "OverallScore": 74.0, "FundamentalScore": 21, "GrowthScore": 15, "ValuationScore": 4.0, "TechnicalScore": 12, "SectorScore": 6, "RiskScore": 10, "InstitutionalScore": 2, "NewsScore": 4, "Recommendation": "Hold", "TimeHorizon": "Core Hold (Quarterly Review)", "Rank": "#3 of 35", "Tier": "🏆 Top Quartile", "IsHeld": "Yes", "Remarks": "Strong order backlog including major SWRO desalination orders in the Middle East."},
-      {"Company": "Waaree Energies", "Symbol": "NSE:WAAREEENER", "Theme": "Renewable Energy", "CMP": 2711.8, "High52": 3865.0, "Low52": 2403.0, "Dist52W": -29.84, "VolSurge": 1.1, "OverallScore": 73.25, "FundamentalScore": 25, "GrowthScore": 15, "ValuationScore": 4.0, "TechnicalScore": 0, "SectorScore": 10, "RiskScore": 10, "InstitutionalScore": 5, "NewsScore": 4, "Recommendation": "Hold", "TimeHorizon": "Core Hold (Quarterly Review)", "Rank": "#4 of 35", "Tier": "🏆 Top Quartile", "IsHeld": "No", "Remarks": "High institutional interest in solar module manufacturing capabilities."},
-      {"Company": "Hitachi Energy India", "Symbol": "NSE:POWERINDIA", "Theme": "Grid Infrastructure", "CMP": 32065.0, "High52": 38785.0, "Low52": 16111.0, "Dist52W": -17.33, "VolSurge": 0.65, "OverallScore": 73.0, "FundamentalScore": 25, "GrowthScore": 15, "ValuationScore": 4.0, "TechnicalScore": 9, "SectorScore": 10, "RiskScore": 6, "InstitutionalScore": 2, "NewsScore": 2, "Recommendation": "Hold", "TimeHorizon": "Core Hold (Quarterly Review)", "Rank": "#5 of 35", "Tier": "🏆 Top Quartile", "IsHeld": "No", "Remarks": "Grid transition theme remains intact despite high valuations."},
-      {"Company": "Hindustan Aeronautics", "Symbol": "NSE:HAL", "Theme": "Defence, Aerospace", "CMP": 4592.5, "High52": 4978.0, "Low52": 3479.1, "Dist52W": -7.74, "VolSurge": 0.88, "OverallScore": 72.0, "FundamentalScore": 25, "GrowthScore": 12, "ValuationScore": 4.0, "TechnicalScore": 12, "SectorScore": 10, "RiskScore": 5, "InstitutionalScore": 2, "NewsScore": 2, "Recommendation": "Hold", "TimeHorizon": "Core Hold (Quarterly Review)", "Rank": "#6 of 35", "Tier": "🏆 Top Quartile", "IsHeld": "No", "Remarks": "Sustained order visibility from Ministry of Defence contracts."},
-      {"Company": "Apar Industries", "Symbol": "NSE:APARINDS", "Theme": "Power Conductors", "CMP": 13423.0, "High52": 17157.0, "Low52": 6801.0, "Dist52W": -21.76, "VolSurge": 0.95, "OverallScore": 72.0, "FundamentalScore": 25, "GrowthScore": 12, "ValuationScore": 4.0, "TechnicalScore": 9, "SectorScore": 8, "RiskScore": 10, "InstitutionalScore": 2, "NewsScore": 2, "Recommendation": "Hold", "TimeHorizon": "Core Hold (Quarterly Review)", "Rank": "#7 of 35", "Tier": "🏆 Top Quartile", "IsHeld": "No", "Remarks": "Export demand for conductors supporting revenue growth."},
-      {"Company": "Aeroflex Industries", "Symbol": "NSE:AEROFLEX", "Theme": "Industrial Flexible Hoses", "CMP": 420.1, "High52": 521.9, "Low52": 158.0, "Dist52W": -19.51, "VolSurge": 0.72, "OverallScore": 72.0, "FundamentalScore": 19, "GrowthScore": 15, "ValuationScore": 4.0, "TechnicalScore": 12, "SectorScore": 8, "RiskScore": 10, "InstitutionalScore": 2, "NewsScore": 2, "Recommendation": "Hold", "TimeHorizon": "Tactical Hold (Watch Technicals)", "Rank": "#8 of 35", "Tier": "🏆 Top Quartile", "IsHeld": "No", "Remarks": "Niche industrial player expanding capacity in stainless steel hoses."},
-      {"Company": "ABB India", "Symbol": "NSE:ABB", "Theme": "Automation, Robotics", "CMP": 7375.5, "High52": 7924.5, "Low52": 4637.5, "Dist52W": -6.93, "VolSurge": 0.73, "OverallScore": 71.0, "FundamentalScore": 25, "GrowthScore": 8, "ValuationScore": 4.0, "TechnicalScore": 12, "SectorScore": 6, "RiskScore": 10, "InstitutionalScore": 2, "NewsScore": 4, "Recommendation": "Hold", "TimeHorizon": "Core Hold (Quarterly Review)", "Rank": "#9 of 35", "Tier": "🥈 Upper Mid", "IsHeld": "No", "Remarks": "Positive sentiment due to parent company investments and dividend announcements."},
-      {"Company": "Netweb Technologies India", "Symbol": "NSE:NETWEB", "Theme": "AI Infrastructure, Servers", "CMP": 4243.8, "High52": 5244.0, "Low52": 1812.5, "Dist52W": -19.07, "VolSurge": 1.25, "OverallScore": 70.0, "FundamentalScore": 21, "GrowthScore": 15, "ValuationScore": 4.0, "TechnicalScore": 9, "SectorScore": 10, "RiskScore": 5, "InstitutionalScore": 2, "NewsScore": 4, "Recommendation": "Hold", "TimeHorizon": "Core Hold (Quarterly Review)", "Rank": "#10 of 35", "Tier": "🥈 Upper Mid", "IsHeld": "No", "Remarks": "Surging demand for sovereign AI datacenters and high-performance computing."},
-      {"Company": "Anant Raj", "Symbol": "NSE:ANANTRAJ", "Theme": "Data Centers, Real Estate", "CMP": 587.15, "High52": 743.65, "Low52": 403.0, "Dist52W": -21.04, "VolSurge": 1.45, "OverallScore": 70.0, "FundamentalScore": 17, "GrowthScore": 15, "ValuationScore": 4.0, "TechnicalScore": 12, "SectorScore": 10, "RiskScore": 6, "InstitutionalScore": 2, "NewsScore": 4, "Recommendation": "Hold", "TimeHorizon": "Tactical Hold (Watch Technicals)", "Rank": "#11 of 35", "Tier": "🥈 Upper Mid", "IsHeld": "No", "Remarks": "Volume surge driven by datacenter leasing news."},
-      {"Company": "Siemens Ltd", "Symbol": "NSE:SIEMENS", "Theme": "Automation, Smart Infrastructure", "CMP": 3689.8, "High52": 3937.3, "Low52": 2826.0, "Dist52W": -6.37, "VolSurge": 0.81, "OverallScore": 69.0, "FundamentalScore": 23, "GrowthScore": 11, "ValuationScore": 4.0, "TechnicalScore": 12, "SectorScore": 6, "RiskScore": 8, "InstitutionalScore": 2, "NewsScore": 3, "Recommendation": "Hold", "TimeHorizon": "Core Hold (Quarterly Review)", "Rank": "#12 of 35", "Tier": "🥈 Upper Mid", "IsHeld": "Yes", "Remarks": "Steady order inflow across energy and smart mobility segments."},
-      {"Company": "Kirloskar Brothers", "Symbol": "NSE:KIRLOSBROS", "Theme": "Pumps, Water", "CMP": 1847.6, "High52": 2257.9, "Low52": 1333.0, "Dist52W": -18.17, "VolSurge": 0.68, "OverallScore": 69.0, "FundamentalScore": 23, "GrowthScore": 11, "ValuationScore": 4.0, "TechnicalScore": 12, "SectorScore": 6, "RiskScore": 8, "InstitutionalScore": 2, "NewsScore": 3, "Recommendation": "Hold", "TimeHorizon": "Core Hold (Quarterly Review)", "Rank": "#13 of 35", "Tier": "🥈 Upper Mid", "IsHeld": "No", "Remarks": "Stable operational execution across industrial pump exports."},
-      {"Company": "E2E Networks", "Symbol": "NSE:E2E", "Theme": "AI Cloud Infrastructure", "CMP": 492.1, "High52": 492.1, "Low52": 183.36, "Dist52W": 0.0, "VolSurge": 2.1, "OverallScore": 69.0, "FundamentalScore": 15, "GrowthScore": 15, "ValuationScore": 4.0, "TechnicalScore": 8, "SectorScore": 10, "RiskScore": 10, "InstitutionalScore": 2, "NewsScore": 5, "Recommendation": "Hold", "TimeHorizon": "Tactical Hold (Watch Technicals)", "Rank": "#14 of 35", "Tier": "🥈 Upper Mid", "IsHeld": "No", "Remarks": "Trading at 52-week high following NVIDIA GPU cloud integration announcement."},
-      {"Company": "Marine Electricals (India)", "Symbol": "NSE:MARINE", "Theme": "Defence, Marine Tech", "CMP": 247.85, "High52": 297.9, "Low52": 150.86, "Dist52W": -16.8, "VolSurge": 1.15, "OverallScore": 69.0, "FundamentalScore": 19, "GrowthScore": 15, "ValuationScore": 4.0, "TechnicalScore": 9, "SectorScore": 10, "RiskScore": 8, "InstitutionalScore": 2, "NewsScore": 2, "Recommendation": "Hold", "TimeHorizon": "Core Hold (Quarterly Review)", "Rank": "#15 of 35", "Tier": "🥈 Upper Mid", "IsHeld": "No", "Remarks": "Order wins from Indian Navy supporting business outlook."},
-      {"Company": "Gravita India", "Symbol": "NSE:GRAVITA", "Theme": "Recycling, Circular Economy", "CMP": 1755.7, "High52": 1949.0, "Low52": 1266.9, "Dist52W": -9.92, "VolSurge": 0.89, "OverallScore": 67.0, "FundamentalScore": 21, "GrowthScore": 11, "ValuationScore": 4.0, "TechnicalScore": 12, "SectorScore": 6, "RiskScore": 8, "InstitutionalScore": 2, "NewsScore": 3, "Recommendation": "Hold", "TimeHorizon": "Core Hold (Quarterly Review)", "Rank": "#16 of 35", "Tier": "🥈 Upper Mid", "IsHeld": "No", "Remarks": "Lead and battery recycling capacity expansion on schedule."},
-      {"Company": "Welspun Enterprises", "Symbol": "NSE:WELENT", "Theme": "Infra, Water", "CMP": 602.0, "High52": 634.9, "Low52": 412.0, "Dist52W": -5.18, "VolSurge": 0.77, "OverallScore": 66.25, "FundamentalScore": 15, "GrowthScore": 11, "ValuationScore": 11.25, "TechnicalScore": 12, "SectorScore": 6, "RiskScore": 6, "InstitutionalScore": 2, "NewsScore": 3, "Recommendation": "Hold", "TimeHorizon": "Tactical Hold (Watch Technicals)", "Rank": "#17 of 35", "Tier": "🥈 Upper Mid", "IsHeld": "No", "Remarks": "Valuation metric favorable relative to EPC peers."},
-      {"Company": "Power Grid Corp", "Symbol": "NSE:POWERGRID", "Theme": "Grid Infrastructure", "CMP": 289.8, "High52": 324.95, "Low52": 250.0, "Dist52W": -10.82, "VolSurge": 0.82, "OverallScore": 66.25, "FundamentalScore": 15, "GrowthScore": 8, "ValuationScore": 11.25, "TechnicalScore": 12, "SectorScore": 8, "RiskScore": 5, "InstitutionalScore": 5, "NewsScore": 2, "Recommendation": "Hold", "TimeHorizon": "Tactical Hold (Watch Technicals)", "Rank": "#18 of 35", "Tier": "🥉 Lower Mid", "IsHeld": "No", "Remarks": "High dividend yield and institutional holding stability."},
-      {"Company": "Bharat Electronics", "Symbol": "NSE:BEL", "Theme": "Defence Electronics", "CMP": 405.35, "High52": 473.45, "Low52": 361.2, "Dist52W": -14.38, "VolSurge": 0.91, "OverallScore": 65.0, "FundamentalScore": 25, "GrowthScore": 8, "ValuationScore": 4.0, "TechnicalScore": 4, "SectorScore": 10, "RiskScore": 7, "InstitutionalScore": 5, "NewsScore": 2, "Recommendation": "Hold", "TimeHorizon": "Core Hold (Quarterly Review)", "Rank": "#19 of 35", "Tier": "🥉 Lower Mid", "IsHeld": "No", "Remarks": "Solid balance sheet with zero debt and robust defence order book."},
-      {"Company": "Honeywell Automation India", "Symbol": "NSE:HONAUT", "Theme": "Industrial Automation", "CMP": 37905.0, "High52": 41075.0, "Low52": 26220.0, "Dist52W": -7.72, "VolSurge": 0.62, "OverallScore": 65.0, "FundamentalScore": 19, "GrowthScore": 11, "ValuationScore": 4.0, "TechnicalScore": 12, "SectorScore": 6, "RiskScore": 8, "InstitutionalScore": 2, "NewsScore": 3, "Recommendation": "Hold", "TimeHorizon": "Core Hold (Quarterly Review)", "Rank": "#20 of 35", "Tier": "🥉 Lower Mid", "IsHeld": "No", "Remarks": "High quality automation franchise awaiting margin recovery."},
-      {"Company": "Walchandnagar Industries", "Symbol": "NSE:WALCHANNAG", "Theme": "Defence, Nuclear Tech", "CMP": 237.7, "High52": 315.8, "Low52": 131.15, "Dist52W": -24.73, "VolSurge": 1.05, "OverallScore": 63.5, "FundamentalScore": 11, "GrowthScore": 15, "ValuationScore": 4.0, "TechnicalScore": 9, "SectorScore": 10, "RiskScore": 8, "InstitutionalScore": 2, "NewsScore": 4, "Recommendation": "Hold", "TimeHorizon": "Tactical Hold (Watch Technicals)", "Rank": "#21 of 35", "Tier": "🥉 Lower Mid", "IsHeld": "No", "Remarks": "Speculative momentum around space and defence equipment orders."},
-      {"Company": "KRN Heat Exchanger", "Symbol": "NSE:KRN", "Theme": "HVAC, Heat Exchangers", "CMP": 1229.1, "High52": 1405.0, "Low52": 589.8, "Dist52W": -12.52, "VolSurge": 0.74, "OverallScore": 62.0, "FundamentalScore": 15, "GrowthScore": 11, "ValuationScore": 4.0, "TechnicalScore": 12, "SectorScore": 6, "RiskScore": 8, "InstitutionalScore": 2, "NewsScore": 4, "Recommendation": "Hold", "TimeHorizon": "Tactical Hold (Watch Technicals)", "Rank": "#22 of 35", "Tier": "🥉 Lower Mid", "IsHeld": "No", "Remarks": "Post-listing consolidation in progress."},
-      {"Company": "KSB Ltd", "Symbol": "NSE:KSB", "Theme": "Pumps, Nuclear Valves", "CMP": 870.25, "High52": 1028.3, "Low52": 666.65, "Dist52W": -15.37, "VolSurge": 0.69, "OverallScore": 62.0, "FundamentalScore": 23, "GrowthScore": 8, "ValuationScore": 4.0, "TechnicalScore": 5, "SectorScore": 8, "RiskScore": 8, "InstitutionalScore": 2, "NewsScore": 4, "Recommendation": "Hold", "TimeHorizon": "Core Hold (Quarterly Review)", "Rank": "#23 of 35", "Tier": "🥉 Lower Mid", "IsHeld": "No", "Remarks": "Consistent margin profile across industrial valves."},
-      {"Company": "MTAR Technologies", "Symbol": "NSE:MTARTECH", "Theme": "Clean Energy, Aerospace", "CMP": 5875.0, "High52": 8714.0, "Low52": 1390.5, "Dist52W": -32.58, "VolSurge": 0.58, "OverallScore": 59.0, "FundamentalScore": 13, "GrowthScore": 11, "ValuationScore": 4.0, "TechnicalScore": 5, "SectorScore": 10, "RiskScore": 10, "InstitutionalScore": 2, "NewsScore": 4, "Recommendation": "Hold", "TimeHorizon": "Tactical Hold (Watch Technicals)", "Rank": "#24 of 35", "Tier": "🥉 Lower Mid", "IsHeld": "No", "Remarks": "Recovery expected in Bloom Energy export orders."},
-      {"Company": "HFCL", "Symbol": "NSE:HFCL", "Theme": "Telecom, Optical Fiber", "CMP": 207.01, "High52": 229.5, "Low52": 59.82, "Dist52W": -9.8, "VolSurge": 1.12, "OverallScore": 59.0, "FundamentalScore": 11, "GrowthScore": 11, "ValuationScore": 4.0, "TechnicalScore": 12, "SectorScore": 8, "RiskScore": 8, "InstitutionalScore": 2, "NewsScore": 3, "Recommendation": "Hold", "TimeHorizon": "Tactical Hold (Watch Technicals)", "Rank": "#25 of 35", "Tier": "🥉 Lower Mid", "IsHeld": "No", "Remarks": "5G gear expansion and optical fiber exports driving momentum."},
-      {"Company": "Sterlite Technologies", "Symbol": "NSE:STLTECH", "Theme": "Telecom, Cables", "CMP": 548.85, "High52": 679.9, "Low52": 84.6, "Dist52W": -19.27, "VolSurge": 0.84, "OverallScore": 59.0, "FundamentalScore": 11, "GrowthScore": 11, "ValuationScore": 4.0, "TechnicalScore": 12, "SectorScore": 8, "RiskScore": 8, "InstitutionalScore": 2, "NewsScore": 3, "Recommendation": "Hold", "TimeHorizon": "Tactical Hold (Watch Technicals)", "Rank": "#26 of 35", "Tier": "🥉 Lower Mid", "IsHeld": "No", "Remarks": "Debt reduction plans under execution."},
-      {"Company": "Electronics Mart India", "Symbol": "NSE:EMIL", "Theme": "Consumer Durables Retail", "CMP": 127.86, "High52": 168.5, "Low52": 84.9, "Dist52W": -24.12, "VolSurge": 0.79, "OverallScore": 59.0, "FundamentalScore": 13, "GrowthScore": 11, "ValuationScore": 4.0, "TechnicalScore": 12, "SectorScore": 6, "RiskScore": 8, "InstitutionalScore": 2, "NewsScore": 3, "Recommendation": "Hold", "TimeHorizon": "Tactical Hold (Watch Technicals)", "Rank": "#27 of 35", "Tier": "🔻 Bottom Quartile", "IsHeld": "No", "Remarks": "Regional store expansion continuing in South India."},
-      {"Company": "Reliance Industries", "Symbol": "NSE:RELIANCE", "Theme": "Energy Transition, Digital", "CMP": 1278.0, "High52": 1611.8, "Low52": 1249.8, "Dist52W": -20.71, "VolSurge": 1.03, "OverallScore": 57.25, "FundamentalScore": 13, "GrowthScore": 12, "ValuationScore": 11.25, "TechnicalScore": 4, "SectorScore": 6, "RiskScore": 5, "InstitutionalScore": 2, "NewsScore": 4, "Recommendation": "Hold", "TimeHorizon": "Tactical Hold (Watch Technicals)", "Rank": "#28 of 35", "Tier": "🔻 Bottom Quartile", "IsHeld": "Yes", "Remarks": "Share price resilience despite market downturn; awaiting retail/Jio IPO updates."},
-      {"Company": "JSW Energy", "Symbol": "NSE:JSWENERGY", "Theme": "Renewable Power", "CMP": 557.35, "High52": 617.35, "Low52": 427.75, "Dist52W": -9.72, "VolSurge": 0.87, "OverallScore": 57.0, "FundamentalScore": 13, "GrowthScore": 11, "ValuationScore": 4.0, "TechnicalScore": 12, "SectorScore": 6, "RiskScore": 6, "InstitutionalScore": 2, "NewsScore": 3, "Recommendation": "Hold", "TimeHorizon": "Tactical Hold (Watch Technicals)", "Rank": "#29 of 35", "Tier": "🔻 Bottom Quartile", "IsHeld": "No", "Remarks": "Aggressive renewable generation capacity additions."},
-      {"Company": "Techno Electric & Engg", "Symbol": "NSE:TECHNOE", "Theme": "Power EPC, Data Centers", "CMP": 995.2, "High52": 1579.8, "Low52": 870.0, "Dist52W": -37.0, "VolSurge": 0.61, "OverallScore": 55.0, "FundamentalScore": 17, "GrowthScore": 11, "ValuationScore": 4.0, "TechnicalScore": 0, "SectorScore": 10, "RiskScore": 8, "InstitutionalScore": 2, "NewsScore": 3, "Recommendation": "Hold", "TimeHorizon": "Tactical Hold (Watch Technicals)", "Rank": "#30 of 35", "Tier": "🔻 Bottom Quartile", "IsHeld": "No", "Remarks": "Weak short-term price momentum despite solid datacenter EPC backlog."},
-      {"Company": "Voltas", "Symbol": "NSE:VOLTAS", "Theme": "Consumer Electricals, Cooling", "CMP": 1310.2, "High52": 1582.5, "Low52": 1186.8, "Dist52W": -17.21, "VolSurge": 0.76, "OverallScore": 53.0, "FundamentalScore": 15, "GrowthScore": 8, "ValuationScore": 4.0, "TechnicalScore": 4, "SectorScore": 6, "RiskScore": 8, "InstitutionalScore": 5, "NewsScore": 3, "Recommendation": "Hold", "TimeHorizon": "Tactical Hold (Watch Technicals)", "Rank": "#31 of 35", "Tier": "🔻 Bottom Quartile", "IsHeld": "No", "Remarks": "Market share leadership in room ACs maintained."},
-      {"Company": "Ion Exchange (India)", "Symbol": "NSE:IONEXCHANG", "Theme": "Water Treatment", "CMP": 415.0, "High52": 580.75, "Low52": 312.7, "Dist52W": -28.54, "VolSurge": 0.69, "OverallScore": 52.0, "FundamentalScore": 11, "GrowthScore": 8, "ValuationScore": 4.0, "TechnicalScore": 12, "SectorScore": 6, "RiskScore": 6, "InstitutionalScore": 2, "NewsScore": 3, "Recommendation": "Hold", "TimeHorizon": "Tactical Hold (Watch Technicals)", "Rank": "#32 of 35", "Tier": "🔻 Bottom Quartile", "IsHeld": "No", "Remarks": "Industrial water treatment orders picking up slowly."},
-      {"Company": "KEC International", "Symbol": "NSE:KEC", "Theme": "Power T&D, EPC", "CMP": 472.95, "High52": 937.8, "Low52": 466.0, "Dist52W": -49.57, "VolSurge": 0.54, "OverallScore": 47.25, "FundamentalScore": 13, "GrowthScore": 8, "ValuationScore": 11.25, "TechnicalScore": 0, "SectorScore": 6, "RiskScore": 4, "InstitutionalScore": 2, "NewsScore": 3, "Recommendation": "Sell", "TimeHorizon": "Exit / Reallocate", "Rank": "#33 of 35", "Tier": "🔻 Bottom Quartile", "IsHeld": "No", "Remarks": "Margin pressures and severe technical breakdown below EMA200."},
-      {"Company": "Larsen & Toubro", "Symbol": "NSE:LT", "Theme": "Infra, Defence, Manufacturing", "CMP": 3785.6, "High52": 4440.0, "Low52": 3288.1, "Dist52W": -14.74, "VolSurge": 0.64, "OverallScore": 46.0, "FundamentalScore": 13, "GrowthScore": 8, "ValuationScore": 4.0, "TechnicalScore": 0, "SectorScore": 10, "RiskScore": 5, "InstitutionalScore": 2, "NewsScore": 4, "Recommendation": "Sell", "TimeHorizon": "Exit / Reallocate", "Rank": "#34 of 35", "Tier": "🔻 Bottom Quartile", "IsHeld": "No", "Remarks": "Positive long-term returns but recent top loser on NSE; weak technical trend."},
-      {"Company": "Tata Power", "Symbol": "NSE:TATAPOWER", "Theme": "Renewable Energy", "CMP": 374.4, "High52": 464.9, "Low52": 342.5, "Dist52W": -19.47, "VolSurge": 0.41, "OverallScore": 38.0, "FundamentalScore": 11, "GrowthScore": 8, "ValuationScore": 4.0, "TechnicalScore": 0, "SectorScore": 6, "RiskScore": 5, "InstitutionalScore": 2, "NewsScore": 2, "Recommendation": "Sell", "TimeHorizon": "Exit / Reallocate", "Rank": "#35 of 35", "Tier": "🔻 Bottom Quartile", "IsHeld": "No", "Remarks": "Negative sentiment following Q4 earnings drag."}
-    ];
+    // 📍 STEP 1: PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE (Ends in /exec)
+    const API_URL = "https://script.google.com/macros/s/AKfycbwXfq6BtRs3rFDfdex6yaLWjVvPj7O50YxL8b5Yo3nTBdItY46hbujzPm-EnvSx9fsu/exec";
 
-    let currentWatchlist = [...localWatchlist];
+    // Dynamic Global State
+    let localWatchlist = [];
+    let currentWatchlist = [];
+    let paperTrades = JSON.parse(localStorage.getItem('hks_paper_trades')) || [];
     let sortState = { col: 'OverallScore', dir: 'desc' };
-    let liveSimInterval = null;
 
-    // --- RENDER TICKER TAPE BAR (PAUSES ON HOVER) ---
+    // --- FETCH LIVE DATA FROM GOOGLE APPS SCRIPT WEB APP ---
+    async function fetchLiveData() {
+      const recGrid = document.getElementById("recommendationsGrid");
+      
+      if (!API_URL || API_URL.includes("AKfycbyfAn2Z8_q5K0e3y827x1Z-example")) {
+        recGrid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align:center; padding:30px; color:var(--red-sell); background:var(--card-bg); border-radius:10px; border:1px solid var(--red-sell);">
+            ⚠️ <strong>Web App URL Not Configured</strong><br>
+            <span style="font-size:12px; color:var(--text-muted);">Please paste your deployed Google Apps Script Web App URL into <code>const API_URL</code> near line 268 of index.html.</span>
+          </div>`;
+        return;
+      }
+
+      try {
+        const response = await fetch(API_URL);
+        const data = await response.json();
+
+        // 1. Update Execution Timestamp Banner
+        if (data.timestamp) {
+          const tsBadge = document.getElementById("lastUpdated");
+          if (tsBadge) tsBadge.innerText = `Updated: ${data.timestamp}`;
+        }
+
+        // 2. Update Live NIFTY 50 & SENSEX Benchmarks
+        if (data.indices) {
+          if (data.indices["NIFTY 50"] && data.indices["NIFTY 50"].formatted) {
+            document.getElementById("niftyVal").innerText = data.indices["NIFTY 50"].formatted;
+          }
+          if (data.indices["SENSEX"] && data.indices["SENSEX"].formatted) {
+            document.getElementById("sensexVal").innerText = data.indices["SENSEX"].formatted;
+          }
+        }
+
+        // 3. Process Dynamic Watchlist Data from Google Sheet
+        if (data.watchlist && data.watchlist.length > 0) {
+          localWatchlist = processSheetWatchlist(data.watchlist);
+          currentWatchlist = [...localWatchlist];
+
+          // Dynamic Render Across All Components
+          populateThemeDropdown(localWatchlist);
+          renderTickerTape();
+          renderRecommendationsGrid(localWatchlist);
+          applyFilters();
+          renderMatrix();
+          renderDynamicPortfolio(data.watchlist);
+          renderPaperTradesLedger();
+        } else {
+          recGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding:20px;">No stocks found in Google Sheet payload.</div>`;
+        }
+
+      } catch (err) {
+        console.error("Live API fetch failed:", err);
+        recGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding:20px; color:var(--red-sell);">Failed to fetch live API data. Check console for details.</div>`;
+      }
+    }
+
+    // --- DYNAMIC DATA PROCESSOR FOR 100+ STOCKS ---
+    function processSheetWatchlist(sheetRows) {
+      sheetRows.sort((a, b) => (parseFloat(b['Overall Score']) || 0) - (parseFloat(a['Overall Score']) || 0));
+      const totalCount = sheetRows.length;
+
+      return sheetRows.map((s, idx) => {
+        const rank = idx + 1;
+        const percentile = totalCount > 0 ? ((totalCount - rank) / totalCount) * 100 : 0;
+        
+        let tier = 'Lower Mid';
+        if (percentile >= 75) tier = '🏆 Top Quartile';
+        else if (percentile >= 50) tier = '🥈 Upper Mid';
+        else if (percentile >= 25) tier = '🥉 Lower Mid';
+        else tier = '🔻 Bottom Quartile';
+
+        return {
+          Company: s['Company'] || '',
+          Symbol: String(s['NSE Symbol'] || '').trim(),
+          Theme: s['Theme'] || '',
+          CMP: parseFloat(s['CMP (Rs)']) || 0,
+          High52: parseFloat(s['52W High']) || 0,
+          Low52: parseFloat(s['52W Low']) || 0,
+          Dist52W: parseFloat(s['Dist to 52W High %']) || 0,
+          VolSurge: parseFloat(s['Volume Surge']) || 0,
+          OverallScore: parseFloat(s['Overall Score']) || 0,
+          FundamentalScore: parseInt(s['Fundamental Score']) || 0,
+          GrowthScore: parseInt(s['Growth Score']) || 0,
+          ValuationScore: parseFloat(s['Valuation Score']) || 0,
+          TechnicalScore: parseInt(s['Technical Score']) || 0,
+          SectorScore: parseInt(s['Sector Score']) || 0,
+          RiskScore: parseInt(s['Risk Score']) || 0,
+          InstitutionalScore: parseInt(s['Institutional Score']) || 0,
+          NewsScore: parseInt(s['News Score']) || 0,
+          Recommendation: String(s['Recommendation'] || 'Hold').trim(),
+          TimeHorizon: String(s['Time Horizon'] || 'N/A').trim(),
+          Rank: `#${rank} of ${totalCount}`,
+          Tier: tier,
+          IsHeld: String(s['Is Held'] || 'No').trim(),
+          Remarks: String(s['Remarks'] || '').trim(),
+          ActionNote: String(s['Action Note'] || '').trim()
+        };
+      });
+    }
+
+    // --- RENDER TAB 1: EXECUTIVE RECOMMENDATIONS CARD GRID ---
+    function renderRecommendationsGrid(stocks) {
+      const grid = document.getElementById("recommendationsGrid");
+      const freshBuys = stocks.filter(s => s.IsHeld !== 'Yes' && s.Recommendation.includes('Buy')).slice(0, 4);
+
+      if (freshBuys.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align:center; padding:40px; color:var(--text-muted); background:var(--card-bg); border-radius:10px; border:1px solid var(--card-border);">
+            No fresh Buy recommendations active for this cycle. Market in consolidation phase.
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = freshBuys.map(s => {
+        return `
+          <div class="rec-card">
+            <div>
+              <div class="rec-card-header">
+                <div>
+                  <div class="rec-card-title">${s.Company}</div>
+                  <div class="rec-card-sub">${s.Symbol} • ${s.Rank}</div>
+                </div>
+                <span class="badge buy">${s.Recommendation}</span>
+              </div>
+
+              <div class="rec-metrics-grid">
+                <div>
+                  <span style="font-size:11px; color:var(--text-muted); display:block;">Current Price (CMP)</span>
+                  <div class="rec-metric-val">₹${s.CMP.toLocaleString('en-IN')}</div>
+                </div>
+                <div>
+                  <span style="font-size:11px; color:var(--text-muted); display:block;">Room to 52W High</span>
+                  <div class="rec-metric-val text-green">${s.Dist52W.toFixed(1)}%</div>
+                </div>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-size:12px; color:var(--text-muted);">Overall Score: <strong style="color:#fff;">${s.OverallScore} / 100</strong></span>
+                <span class="badge rank">${s.Tier}</span>
+              </div>
+
+              <div class="thesis-box">
+                <strong style="color:#fff; display:block; margin-bottom:4px;">AI Thesis:</strong>
+                ${s.Remarks || 'No news thesis logged.'}
+              </div>
+            </div>
+
+            <button onclick="openTradeModal('${s.Symbol}', ${s.CMP})" class="btn-green">⚡ Paper Trade</button>
+          </div>`;
+      }).join('');
+    }
+
+    // --- RENDER TAB 2: DYNAMIC ACTIVE PORTFOLIO ---
+    function renderDynamicPortfolio(sheetRows) {
+      const tbody = document.getElementById("portfolioBody");
+      const heldItems = sheetRows.filter(s => String(s['Is Held']).toLowerCase() === 'yes');
+
+      if (heldItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding:20px;">No active portfolio holdings marked in sheet.</td></tr>`;
+        return;
+      }
+
+      let totalInvested = 0;
+      let totalCurrent = 0;
+      let hasOverweightAlert = false;
+
+      tbody.innerHTML = heldItems.map(s => {
+        const cmp = parseFloat(s['CMP (Rs)']) || 0;
+        const invVal = parseFloat(s['Invested Value (Rs)']) || 0;
+        const currVal = parseFloat(s['Current Value (Rs)']) || (cmp * (parseFloat(s['Quantity']) || 1));
+        const pnlRs = parseFloat(s['Gain/Loss (Rs)']) || (currVal - invVal);
+        const pnlPct = parseFloat(s['Gain/Loss %']) || (invVal > 0 ? (pnlRs / invVal) * 100 : 0);
+        const rec = String(s['Recommendation'] || 'Hold').trim();
+        const badgeClass = rec.includes('Buy') ? 'buy' : (rec.includes('Sell') ? 'sell' : 'hold');
+        const colorClass = pnlRs >= 0 ? 'text-green' : 'text-red';
+
+        totalInvested += invVal;
+        totalCurrent += currVal;
+
+        return `
+          <tr>
+            <td><strong>${s['Company']}</strong><br><small class="text-muted">${s['NSE Symbol']}</small></td>
+            <td>-</td>
+            <td>-</td>
+            <td>₹${cmp.toLocaleString('en-IN')}</td>
+            <td>₹${invVal.toLocaleString('en-IN')}</td>
+            <td>₹${currVal.toLocaleString('en-IN')}</td>
+            <td class="${colorClass}">${pnlRs >= 0 ? '+' : ''}₹${pnlRs.toFixed(2)}</td>
+            <td class="${colorClass}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</td>
+            <td><span class="badge ${badgeClass}">${rec}</span></td>
+            <td>${s['Action Note'] || 'Active Holding'}</td>
+            <td><button onclick="openTradeModal('${s['NSE Symbol']}', ${cmp})" class="btn" style="padding:4px 8px; font-size:11px;">+ Trade</button></td>
+          </tr>`;
+      }).join('');
+
+      // Update KPI Summary Cards
+      const totalPnl = totalCurrent - totalInvested;
+      const totalPnlPct = totalInvested > 0 ? (totalPnl / totalInvested) * 100 : 0;
+
+      document.getElementById("portVal").innerText = `₹${totalCurrent.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
+      document.getElementById("portInvested").innerText = `₹${totalInvested.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
+      
+      const pnlRsEl = document.getElementById("portPnlRs");
+      pnlRsEl.innerText = `${totalPnl >= 0 ? '+' : ''}₹${totalPnl.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
+      pnlRsEl.className = `val ${totalPnl >= 0 ? 'text-green' : 'text-red'}`;
+
+      const pnlPctEl = document.getElementById("portPnlPct");
+      pnlPctEl.innerText = `${totalPnlPct >= 0 ? '+' : ''}${totalPnlPct.toFixed(2)}%`;
+      pnlPctEl.className = `val ${totalPnlPct >= 0 ? 'text-green' : 'text-red'}`;
+
+      // Render Concentration Bar
+      const sectorLabels = document.getElementById("sectorLabels");
+      const sectorBar = document.getElementById("sectorBar");
+      
+      let labelsHtml = "";
+      let segmentsHtml = "";
+      const colors = ['#38bdf8', '#a855f7', '#22c55e', '#f59e0b', '#ef4444'];
+
+      heldItems.forEach((s, i) => {
+        const currVal = parseFloat(s['Current Value (Rs)']) || 0;
+        const weightPct = totalCurrent > 0 ? (currVal / totalCurrent) * 100 : 0;
+        if (weightPct > 20) hasOverweightAlert = true;
+
+        labelsHtml += `<span>${s['Company']}: ${weightPct.toFixed(1)}%</span> `;
+        segmentsHtml += `<div class="sector-segment" style="width:${weightPct}%; background-color:${colors[i % colors.length]};"></div>`;
+      });
+
+      sectorLabels.innerHTML = labelsHtml;
+      sectorBar.innerHTML = segmentsHtml;
+
+      document.getElementById("rebalanceWarning").style.display = hasOverweightAlert ? 'flex' : 'none';
+    }
+
+    // --- RENDER TICKER TAPE ---
     function renderTickerTape() {
       const ticker = document.getElementById("tickerContent");
-      // Double the list to make seamless continuous loop
+      if (localWatchlist.length === 0) return;
+
       const items = [...localWatchlist, ...localWatchlist];
       ticker.innerHTML = items.map(s => {
         const chgClass = s.Dist52W >= -10 ? 'up' : 'down';
@@ -568,24 +738,23 @@ _HKS Automations_ ⚙️</div>
       }).join('');
     }
 
-    // --- RENDER WATCHLIST TABLE ---
+    // --- RENDER TAB 3: WATCHLIST TABLE ---
     function renderWatchlist(items) {
       const tbody = document.getElementById("watchlistBody");
       if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding:20px;">No stocks match your filter criteria.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:20px;">No stocks match filter criteria.</td></tr>`;
         return;
       }
       tbody.innerHTML = items.map(s => {
         const rec = s.Recommendation || 'Hold';
         const badgeClass = rec.includes('Buy') ? 'buy' : (rec.includes('Sell') ? 'sell' : 'hold');
         const distColor = s.Dist52W >= -10 ? 'var(--green-buy)' : 'var(--text-main)';
-        const rowId = `row-${s.Symbol.replace(':', '-')}`;
         
         return `
-          <tr id="${rowId}">
+          <tr>
             <td><strong>${s.Company}</strong><br><small class="text-muted">${s.Symbol}</small></td>
             <td><small class="text-muted">${s.Theme}</small></td>
-            <td class="cmp-cell">₹${s.CMP.toLocaleString('en-IN')}</td>
+            <td>₹${s.CMP.toLocaleString('en-IN')}</td>
             <td>₹${s.High52.toLocaleString('en-IN')}</td>
             <td style="color:${distColor}; font-weight:600;">${s.Dist52W.toFixed(1)}%</td>
             <td>${s.VolSurge}x</td>
@@ -594,13 +763,16 @@ _HKS Automations_ ⚙️</div>
             <td><span class="badge ${badgeClass}">${rec}</span></td>
             <td style="font-size:12px;">${s.TimeHorizon}</td>
             <td style="font-size:12px; color:var(--text-muted); min-width:200px;">${s.Remarks}</td>
+            <td><button onclick="openTradeModal('${s.Symbol}', ${s.CMP})" class="btn" style="padding:4px 8px; font-size:11px;">+ Trade</button></td>
           </tr>`;
       }).join('');
     }
 
-    // --- RENDER LOGIC MATRIX TABLE ---
+    // --- RENDER TAB 5: SCORE MATRIX TABLE ---
     function renderMatrix() {
       const tbody = document.getElementById("matrixBody");
+      if (localWatchlist.length === 0) return;
+
       tbody.innerHTML = localWatchlist.map(s => {
         const rec = s.Recommendation || 'Hold';
         const badgeClass = rec.includes('Buy') ? 'buy' : (rec.includes('Sell') ? 'sell' : 'hold');
@@ -619,6 +791,114 @@ _HKS Automations_ ⚙️</div>
             <td><span class="badge ${badgeClass}">${rec}</span></td>
           </tr>`;
       }).join('');
+    }
+
+    // --- RENDER TAB 4: PAPER TRADES LEDGER ---
+    function renderPaperTradesLedger() {
+      const tbody = document.getElementById("paperTradesBody");
+      if (paperTrades.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--text-muted);">No paper trades executed yet. Click "⚡ Paper Trade" on any recommendation to test execution.</td></tr>`;
+        document.getElementById("paperAllocated").innerText = "₹0.00";
+        document.getElementById("paperCash").innerText = "₹10,00,000.00";
+        document.getElementById("paperUnrealized").innerText = "₹0.00";
+        document.getElementById("paperCount").innerText = "0";
+        return;
+      }
+
+      let totalOutlay = 0;
+      let totalUnrealized = 0;
+
+      tbody.innerHTML = paperTrades.map((t, idx) => {
+        // Find current CMP from localWatchlist if available
+        const stock = localWatchlist.find(s => s.Symbol.includes(t.symbol) || s.Company.toUpperCase().includes(t.symbol));
+        const liveCMP = stock ? stock.CMP : t.buyPrice;
+        const currentVal = liveCMP * t.qty;
+        const pnlRs = currentVal - t.totalOutlay;
+        const pnlPct = t.totalOutlay > 0 ? (pnlRs / t.totalOutlay) * 100 : 0;
+        const colorClass = pnlRs >= 0 ? 'text-green' : 'text-red';
+
+        totalOutlay += t.totalOutlay;
+        totalUnrealized += pnlRs;
+
+        return `
+          <tr>
+            <td style="font-size:12px; color:var(--text-muted);">${t.date}</td>
+            <td><strong>${t.symbol}</strong></td>
+            <td>₹${t.buyPrice.toLocaleString('en-IN')}</td>
+            <td>${t.qty}</td>
+            <td>₹${t.totalOutlay.toLocaleString('en-IN')}</td>
+            <td>₹${liveCMP.toLocaleString('en-IN')}</td>
+            <td class="${colorClass}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</td>
+            <td><button onclick="deleteTrade(${idx})" style="background:transparent; border:none; color:var(--red-sell); cursor:pointer; font-size:12px;">Delete</button></td>
+          </tr>`;
+      }).join('');
+
+      const cashBalance = 1000000 - totalOutlay;
+      document.getElementById("paperAllocated").innerText = `₹${totalOutlay.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
+      document.getElementById("paperCash").innerText = `₹${cashBalance.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
+      
+      const unrealizedEl = document.getElementById("paperUnrealized");
+      unrealizedEl.innerText = `${totalUnrealized >= 0 ? '+' : ''}₹${totalUnrealized.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
+      unrealizedEl.className = `val ${totalUnrealized >= 0 ? 'text-green' : 'text-red'}`;
+
+      document.getElementById("paperCount").innerText = paperTrades.length;
+    }
+
+    // --- PAPER TRADE MODAL & EXECUTION ---
+    function openTradeModal(symbol, price) {
+      document.getElementById("modalSymbol").value = symbol.replace('NSE:', '').trim();
+      document.getElementById("modalPrice").value = price;
+      document.getElementById("tradeModal").style.display = "flex";
+    }
+
+    function closeTradeModal() {
+      document.getElementById("tradeModal").style.display = "none";
+    }
+
+    function handleExecuteTrade(e) {
+      e.preventDefault();
+      const symbol = document.getElementById("modalSymbol").value;
+      const buyPrice = parseFloat(document.getElementById("modalPrice").value) || 0;
+      const qty = parseInt(document.getElementById("modalQty").value) || 1;
+
+      const newTrade = {
+        date: new Date().toLocaleDateString('en-IN'),
+        symbol: symbol,
+        buyPrice: buyPrice,
+        qty: qty,
+        totalOutlay: buyPrice * qty
+      };
+
+      paperTrades.unshift(newTrade);
+      localStorage.setItem('hks_paper_trades', JSON.stringify(paperTrades));
+
+      closeTradeModal();
+      renderPaperTradesLedger();
+      alert(`Paper trade executed successfully for ${symbol}!`);
+    }
+
+    function deleteTrade(index) {
+      paperTrades.splice(index, 1);
+      localStorage.setItem('hks_paper_trades', JSON.stringify(paperTrades));
+      renderPaperTradesLedger();
+    }
+
+    // --- DYNAMICALLY POPULATE THEME DROPDOWN ---
+    function populateThemeDropdown(items) {
+      const themeSelect = document.getElementById("themeFilter");
+      const themes = new Set();
+
+      items.forEach(s => {
+        if (s.Theme) {
+          s.Theme.split(',').forEach(t => themes.add(t.trim()));
+        }
+      });
+
+      let html = `<option value="ALL">All Themes / Sectors (${themes.size})</option>`;
+      Array.from(themes).sort().forEach(t => {
+        html += `<option value="${t}">${t}</option>`;
+      });
+      themeSelect.innerHTML = html;
     }
 
     // --- MULTI-CRITERIA FILTERS ---
@@ -695,60 +975,20 @@ _HKS Automations_ ⚙️</div>
       renderWatchlist(currentWatchlist);
     }
 
-    // --- REAL-TIME LIVE PRICE TICKER SIMULATOR (FLICKER EFFECT) ---
-    function toggleLiveSimulator() {
-      const btn = document.getElementById("liveSimBtn");
-      if (liveSimInterval) {
-        clearInterval(liveSimInterval);
-        liveSimInterval = null;
-        btn.innerText = "⚡ Live Ticker: OFF";
-        btn.style.borderColor = "var(--accent-blue)";
-      } else {
-        btn.innerText = "⚡ Live Ticker: ON (Active)";
-        btn.style.borderColor = "var(--green-buy)";
-
-        liveSimInterval = setInterval(() => {
-          // Pick a random stock from watchlist to update
-          const randomIndex = Math.floor(Math.random() * localWatchlist.length);
-          const item = localWatchlist[randomIndex];
-          
-          // Random price tick (-0.4% to +0.4%)
-          const tickPct = (Math.random() * 0.8 - 0.4) / 100;
-          const oldCMP = item.CMP;
-          item.CMP = Math.round((item.CMP * (1 + tickPct)) * 100) / 100;
-
-          // Re-render watchlist view
-          applyFilters();
-          renderTickerTape();
-
-          // Apply CSS Flash effect to updated row
-          const rowId = `row-${item.Symbol.replace(':', '-')}`;
-          const rowEl = document.getElementById(rowId);
-          if (rowEl) {
-            rowEl.classList.add(tickPct >= 0 ? 'flash-up' : 'flash-down');
-            setTimeout(() => rowEl.classList.remove('flash-up', 'flash-down'), 800);
-          }
-
-          // Update Holdings CMP if applicable
-          if (item.Symbol === 'NSE:WABAG') {
-            document.getElementById('cmp-WABAG').innerText = `₹${item.CMP.toFixed(2)}`;
-            document.getElementById('val-WABAG').innerText = `₹${(item.CMP * 16).toFixed(2)}`;
-          } else if (item.Symbol === 'NSE:RELIANCE') {
-            document.getElementById('cmp-RELIANCE').innerText = `₹${item.CMP.toFixed(2)}`;
-            document.getElementById('val-RELIANCE').innerText = `₹${(item.CMP * 2).toFixed(2)}`;
-          } else if (item.Symbol === 'NSE:SIEMENS') {
-            document.getElementById('cmp-SIEMENS').innerText = `₹${item.CMP.toFixed(2)}`;
-            document.getElementById('val-SIEMENS').innerText = `₹${(item.CMP * 6).toFixed(2)}`;
-          }
-
-        }, 2500); // Ticks every 2.5 seconds
-      }
-    }
-
     // --- COPY WHATSAPP BRIEFING ---
     function copyWhatsAppBriefing() {
-      const text = document.getElementById("waPreviewText").innerText;
-      navigator.clipboard.writeText(text);
+      let wa = `HKS Execution Briefing 📊\n${new Date().toLocaleDateString('en-IN')}\n\n`;
+      wa += `*🛡️ ACTIVE PORTFOLIO*\n`;
+      localWatchlist.filter(s => s.IsHeld === 'Yes').forEach(s => {
+        wa += `• *${s.Symbol.replace('NSE:', '')}* | ${s.Recommendation} (${s.Tier})\n`;
+      });
+      wa += `\n*🎯 TOP TARGETS*\n`;
+      localWatchlist.filter(s => s.IsHeld !== 'Yes' && s.Recommendation.includes('Buy')).slice(0, 4).forEach(s => {
+        wa += `• *${s.Symbol.replace('NSE:', '')}* | ${s.Recommendation} [${s.Rank}]\n  ↳ Room to High: ${s.Dist52W.toFixed(1)}% | ${s.TimeHorizon}\n`;
+      });
+      wa += `\n_HKS Automations_ ⚙️`;
+
+      navigator.clipboard.writeText(wa);
       alert("WhatsApp Briefing copied to clipboard!");
     }
 
@@ -775,11 +1015,9 @@ _HKS Automations_ ⚙️</div>
       event.currentTarget.classList.add('active');
     }
 
-    // Initialize Terminal
+    // --- INITIALIZE TERMINAL ON PAGE LOAD ---
     window.onload = function() {
-      renderTickerTape();
-      renderWatchlist(localWatchlist);
-      renderMatrix();
+      fetchLiveData();
     };
   </script>
 </body>
