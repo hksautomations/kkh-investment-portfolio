@@ -31,7 +31,7 @@
     .benchmark-item { background: #0f172a; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--card-border); }
     .timestamp-badge { background-color: #0f172a; border: 1px solid var(--accent-blue); color: var(--accent-blue); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
 
-    /* --- HORIZONTAL MOVING TICKER TAPE (PAUSES ON HOVER) --- */
+    /* --- HORIZONTAL MOVING STOCK TICKER TAPE (PAUSES ON HOVER) --- */
     .ticker-wrap { width: 100%; overflow: hidden; background-color: #0b1120; border: 1px solid var(--card-border); border-radius: 8px; padding: 10px 0; margin-bottom: 20px; white-space: nowrap; }
     .ticker-move { display: inline-block; white-space: nowrap; animation: tickerAnimation 100s linear infinite; }
     .ticker-wrap:hover .ticker-move { animation-play-state: paused; cursor: pointer; }
@@ -98,9 +98,6 @@
     th:hover { color: var(--accent-gold); }
     td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); }
     tr:hover { background-color: #273549; }
-
-    /* Fix table row hover inside white briefing / modal boxes */
-    .light-card tr:hover { background-color: #f1f5f9 !important; }
 
     /* Badges */
     .badge { padding: 3px 8px; border-radius: 4px; font-weight: 700; font-size: 11px; display: inline-block; }
@@ -478,7 +475,7 @@
   </div>
 
   <script>
-    // 📍 STEP 1: PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE (Ends in /exec)
+    // 📍 PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW (Ends in /exec)
     const API_URL = "https://script.google.com/macros/s/AKfycbwXfq6BtRs3rFDfdex6yaLWjVvPj7O50YxL8b5Yo3nTBdItY46hbujzPm-EnvSx9fsu/exec";
 
     // Dynamic Global State
@@ -491,11 +488,11 @@
     async function fetchLiveData() {
       const recGrid = document.getElementById("recommendationsGrid");
       
-      if (!API_URL || API_URL.includes("AKfycbyfAn2Z8_q5K0e3y827x1Z-example")) {
+      if (!API_URL || API_URL.includes("YOUR_DEPLOYMENT_ID_HERE")) {
         recGrid.innerHTML = `
           <div style="grid-column: 1 / -1; text-align:center; padding:30px; color:var(--red-sell); background:var(--card-bg); border-radius:10px; border:1px solid var(--red-sell);">
             ⚠️ <strong>Web App URL Not Configured</strong><br>
-            <span style="font-size:12px; color:var(--text-muted);">Please paste your deployed Google Apps Script Web App URL into <code>const API_URL</code> near line 268 of index.html.</span>
+            <span style="font-size:12px; color:var(--text-muted);">Please paste your deployed Google Apps Script Web App URL into <code>const API_URL</code> on line 268 of index.html.</span>
           </div>`;
         return;
       }
@@ -809,7 +806,6 @@
       let totalUnrealized = 0;
 
       tbody.innerHTML = paperTrades.map((t, idx) => {
-        // Find current CMP from localWatchlist if available
         const stock = localWatchlist.find(s => s.Symbol.includes(t.symbol) || s.Company.toUpperCase().includes(t.symbol));
         const liveCMP = stock ? stock.CMP : t.buyPrice;
         const currentVal = liveCMP * t.qty;
