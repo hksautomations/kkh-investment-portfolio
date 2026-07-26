@@ -1,1038 +1,783 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HKS Automations | Live Investment Terminal</title>
-  <style>
-    :root {
-      --bg-dark: #0f172a;
-      --card-bg: #1e293b;
-      --card-border: #334155;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent-gold: #c9a84c;
-      --accent-blue: #38bdf8;
-      --green-buy: #22c55e;
-      --amber-hold: #f59e0b;
-      --red-sell: #ef4444;
-      --purple-rank: #a855f7;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KKH AI Investment Platform | HKS Automations</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --card-border: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --accent-gold: #f59e0b;
+            --accent-purple: #a855f7;
+            --font-main: 'IBM Plex Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background-color: var(--bg-dark); color: var(--text-main); padding: 20px; line-height: 1.5; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: var(--bg-dark); color: var(--text-main); font-family: var(--font-main); -webkit-font-smoothing: antialiased; line-height: 1.5; padding-bottom: 40px; }
 
-    /* Top Status & Market Benchmark Bar */
-    .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; background: var(--card-bg); border: 1px solid var(--card-border); padding: 14px 20px; border-radius: 10px; margin-bottom: 12px; gap: 15px; }
-    .brand { font-size: 18px; font-weight: 700; color: var(--text-main); }
-    .brand span { color: var(--accent-gold); }
-    
-    .benchmarks { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; font-weight: 600; align-items: center; }
-    .benchmark-item { background: #0f172a; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--card-border); }
-    .timestamp-badge { background-color: #0f172a; border: 1px solid var(--accent-blue); color: var(--accent-blue); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        /* Top Bar & Ticker */
+        header { background-color: #0b1120; border-bottom: 1px solid var(--card-border); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .logo-group { display: flex; align-items: center; gap: 12px; }
+        .logo-title { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; color: var(--text-main); }
+        .logo-badge { background: rgba(56, 189, 248, 0.1); color: var(--accent-blue); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; border: 1px solid rgba(56, 189, 248, 0.2); }
+        
+        .market-indices { display: flex; gap: 20px; align-items: center; font-family: var(--font-mono); font-size: 0.85rem; }
+        .index-item { display: flex; gap: 8px; align-items: center; }
+        .index-val { font-weight: 600; }
 
-    /* --- HORIZONTAL MOVING STOCK TICKER TAPE (PAUSES ON HOVER) --- */
-    .ticker-wrap { width: 100%; overflow: hidden; background-color: #0b1120; border: 1px solid var(--card-border); border-radius: 8px; padding: 10px 0; margin-bottom: 20px; white-space: nowrap; }
-    .ticker-move { display: inline-block; white-space: nowrap; animation: tickerAnimation 100s linear infinite; }
-    .ticker-wrap:hover .ticker-move { animation-play-state: paused; cursor: pointer; }
-    @keyframes tickerAnimation { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
-    
-    .ticker-item { display: inline-block; padding: 0 24px; font-size: 13px; font-weight: 600; border-right: 1px solid var(--card-border); }
-    .ticker-item .sym { color: var(--text-main); margin-right: 6px; }
-    .ticker-item .price { color: var(--accent-gold); margin-right: 6px; }
-    .ticker-item .chg.up { color: var(--green-buy); }
-    .ticker-item .chg.down { color: var(--red-sell); }
+        .btn { background: var(--card-bg); color: var(--text-main); border: 1px solid var(--card-border); padding: 6px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px; }
+        .btn:hover { background: #26354a; border-color: var(--accent-blue); }
+        .btn-green { background: rgba(34, 197, 94, 0.15); color: var(--accent-green); border-color: rgba(34, 197, 94, 0.3); }
+        .btn-green:hover { background: rgba(34, 197, 94, 0.25); border-color: var(--accent-green); }
+        .btn-red { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); border-color: rgba(239, 68, 68, 0.3); }
+        .btn-red:hover { background: rgba(239, 68, 68, 0.25); border-color: var(--accent-red); }
 
-    /* Navigation Tabs */
-    .nav-tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px; overflow-x: auto; }
-    .tab-btn { background: transparent; border: none; color: var(--text-muted); font-size: 14px; font-weight: 600; padding: 10px 18px; cursor: pointer; border-radius: 6px; transition: all 0.2s; white-space: nowrap; }
-    .tab-btn.active, .tab-btn:hover { background-color: var(--card-bg); color: var(--accent-gold); }
+        /* Container & Navigation */
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        
+        .nav-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--card-border); margin-bottom: 24px; padding-bottom: 2px; }
+        .tab-btn { background: none; border: none; color: var(--text-muted); padding: 10px 18px; font-size: 0.9rem; font-weight: 600; cursor: pointer; border-radius: 6px 6px 0 0; transition: all 0.2s; position: relative; }
+        .tab-btn:hover { color: var(--text-main); background: rgba(255,255,255,0.03); }
+        .tab-btn.active { color: var(--accent-blue); background: rgba(56, 189, 248, 0.08); }
+        .tab-btn.active::after { content: ''; position: absolute; bottom: -3px; left: 0; right: 0; height: 2px; background: var(--accent-blue); }
 
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
 
-    /* Card Grid for Recommendations */
-    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 20px; }
-    .rec-card { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; transition: border-color 0.2s; }
-    .rec-card:hover { border-color: var(--accent-gold); }
-    .rec-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
-    .rec-card-title { font-size: 17px; font-weight: 700; color: #fff; }
-    .rec-card-sub { font-size: 12px; color: var(--text-muted); font-family: monospace; }
-    
-    .rec-metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 0; border-top: 1px solid var(--card-border); border-bottom: 1px solid var(--card-border); margin: 12px 0; }
-    .rec-metric-val { font-size: 16px; font-weight: 700; color: #fff; margin-top: 2px; }
+        /* KPI Dashboard Grid */
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .kpi-card { background: var(--card-bg); border: 1px solid var(--card-border); padding: 16px; border-radius: 8px; position: relative; }
+        .kpi-card h4 { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 6px; }
+        .kpi-card .val { font-size: 1.35rem; font-weight: 700; font-family: var(--font-mono); }
+        .kpi-card .sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
 
-    .thesis-box { background-color: #0f172a; border: 1px solid var(--card-border); border-radius: 6px; padding: 12px; font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+        /* Tables & Styling */
+        .table-wrapper { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; overflow: hidden; margin-bottom: 24px; }
+        .table-header-bar { padding: 14px 18px; border-bottom: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.15); }
+        .table-title { font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 
-    /* Controls Bar: Filters & Search */
-    .controls-card { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 16px; margin-bottom: 20px; }
-    .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 12px; }
-    
-    input, select { width: 100%; background-color: #0f172a; border: 1px solid var(--card-border); color: var(--text-main); padding: 8px 12px; border-radius: 6px; font-size: 13px; outline: none; }
-    input:focus, select:focus { border-color: var(--accent-gold); }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; }
+        th { background: rgba(15, 23, 42, 0.6); color: var(--text-muted); font-weight: 600; padding: 12px 14px; border-bottom: 1px solid var(--card-border); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.03em; }
+        td { padding: 12px 14px; border-bottom: 1px solid rgba(51, 65, 85, 0.5); vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(255, 255, 255, 0.02); }
 
-    .controls-action-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #2a374e; }
-    .preset-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip { background: #0f172a; border: 1px solid var(--card-border); color: var(--text-muted); font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 20px; cursor: pointer; transition: 0.2s; }
-    .chip.active, .chip:hover { border-color: var(--accent-gold); color: var(--accent-gold); background: rgba(201, 168, 76, 0.1); }
+        /* Scrollable Table Section for Closed Trades (Max 10 Rows) */
+        .scrollable-table-container { max-height: 420px; overflow-y: auto; overflow-x: auto; }
+        .scrollable-table-container th { position: sticky; top: 0; z-index: 10; background: #0f172a; }
 
-    .action-btns { display: flex; gap: 8px; }
-    .btn { background: #0f172a; border: 1px solid var(--accent-gold); color: var(--accent-gold); font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 6px; cursor: pointer; transition: 0.2s; }
-    .btn:hover { background: var(--accent-gold); color: #0f172a; }
-    .btn-green { background: #22c55e; border: 1px solid #22c55e; color: #fff; font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 6px; cursor: pointer; width: 100%; text-align: center; }
-    .btn-green:hover { background: #16a34a; }
+        /* Custom Dark Scrollbar */
+        .scrollable-table-container::-webkit-scrollbar { width: 6px; height: 6px; }
+        .scrollable-table-container::-webkit-scrollbar-track { background: #0f172a; }
+        .scrollable-table-container::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        .scrollable-table-container::-webkit-scrollbar-thumb:hover { background: var(--accent-blue); }
 
-    /* Summary KPI Cards */
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .kpi-card { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 16px; }
-    .kpi-card h4 { font-size: 12px; color: var(--text-muted); text-transform: uppercase; }
-    .kpi-card .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+        /* Filters Bar */
+        .filter-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .filter-select, .filter-input { background: var(--bg-dark); border: 1px solid var(--card-border); color: var(--text-main); padding: 6px 12px; border-radius: 6px; font-size: 0.82rem; font-family: var(--font-main); }
+        .filter-select:focus, .filter-input:focus { border-color: var(--accent-blue); outline: none; }
 
-    /* Alert Banner */
-    .alert-banner { background: rgba(239, 68, 68, 0.1); border: 1px solid var(--red-sell); color: var(--red-sell); padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        /* Status & Badges */
+        .text-green { color: var(--accent-green) !important; }
+        .text-red { color: var(--accent-red) !important; }
+        .text-gold { color: var(--accent-gold) !important; }
+        .text-blue { color: var(--accent-blue) !important; }
+        .mono { font-family: var(--font-mono); }
 
-    /* Tables */
-    .table-wrapper { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; overflow-x: auto; margin-bottom: 20px; }
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
-    th { background-color: #0f172a; color: var(--text-muted); padding: 12px 14px; border-bottom: 2px solid var(--card-border); font-size: 11px; text-transform: uppercase; cursor: pointer; user-select: none; }
-    th:hover { color: var(--accent-gold); }
-    td { padding: 12px 14px; border-bottom: 1px solid var(--card-border); }
-    tr:hover { background-color: #273549; }
+        /* Modal Overlay */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; max-width: 500px; width: 90%; padding: 24px; position: relative; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5); }
+        .modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+        .modal-close { background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+        .form-group input, .form-group select { width: 100%; background: var(--bg-dark); border: 1px solid var(--card-border); color: var(--text-main); padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; font-family: var(--font-main); }
 
-    /* Badges */
-    .badge { padding: 3px 8px; border-radius: 4px; font-weight: 700; font-size: 11px; display: inline-block; }
-    .badge.buy { background: rgba(34, 197, 94, 0.15); color: var(--green-buy); border: 1px solid var(--green-buy); }
-    .badge.hold { background: rgba(245, 158, 11, 0.15); color: var(--amber-hold); border: 1px solid var(--amber-hold); }
-    .badge.sell { background: rgba(239, 68, 68, 0.15); color: var(--red-sell); border: 1px solid var(--red-sell); }
-    .badge.rank { background: rgba(168, 85, 247, 0.15); color: var(--purple-rank); border: 1px solid var(--purple-rank); }
-
-    /* Logic Grid Layout */
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-bottom: 24px; }
-    .logic-box { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 20px; }
-    .logic-box h3 { color: var(--accent-gold); margin-bottom: 14px; font-size: 16px; border-bottom: 1px solid var(--card-border); padding-bottom: 8px; }
-    .logic-item { margin-bottom: 12px; }
-    .logic-item strong { color: var(--text-main); font-size: 13px; }
-    .logic-item p { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
-
-    .text-green { color: var(--green-buy); }
-    .text-red { color: var(--red-sell); }
-    .text-muted { color: var(--text-muted); }
-
-    /* Sector Allocation Bar */
-    .sector-bar-container { margin-top: 15px; }
-    .sector-progress { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: #0f172a; margin-top: 8px; }
-    .sector-segment { height: 100%; }
-
-    /* Modal Overlay */
-    .modal-overlay { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 1000; }
-    .modal-card { background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; width: 100%; max-width: 450px; padding: 24px; }
-  </style>
+        /* Recommendation Grid Cards */
+        .rec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 24px; }
+        .rec-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 18px; position: relative; }
+        .rec-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .rec-symbol { font-size: 1.1rem; font-weight: 700; font-family: var(--font-mono); }
+        .rec-verdict { font-size: 0.75rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; }
+        .verdict-buy { background: rgba(34, 197, 94, 0.15); color: var(--accent-green); border: 1px solid rgba(34, 197, 94, 0.3); }
+        .verdict-hold { background: rgba(245, 158, 11, 0.15); color: var(--accent-gold); border: 1px solid rgba(245, 158, 11, 0.3); }
+    </style>
 </head>
 <body>
 
-  <!-- Top Status & Market Overview Bar -->
-  <div class="top-bar">
-    <div class="brand">⚙️ <span>HKS Automations</span> | Investment Terminal</div>
-    <div class="benchmarks">
-      <div class="benchmark-item">NIFTY 50: <span class="text-green" id="niftyVal">Loading...</span></div>
-      <div class="benchmark-item">SENSEX: <span class="text-green" id="sensexVal">Loading...</span></div>
-      <div class="benchmark-item">Market Sentiment: <span class="text-green">🟢 Bullish Momentum</span></div>
-      <div class="timestamp-badge" id="lastUpdated">Updated: Loading...</div>
-      <button class="btn" onclick="fetchLiveData()">↻ Sync Sheet</button>
-    </div>
-  </div>
-
-  <!-- HORIZONTAL MOVING STOCK TICKER TAPE (PAUSES ON HOVER) -->
-  <div class="ticker-wrap">
-    <div class="ticker-move" id="tickerContent">
-      <div class="ticker-item"><span class="sym">LOADING MARKET TICKER DATA...</span></div>
-    </div>
-  </div>
-
-  <!-- Navigation Tabs -->
-  <div class="nav-tabs">
-    <button class="tab-btn active" onclick="switchTab('recommendations')">🎯 Weekly Recommendations</button>
-    <button class="tab-btn" onclick="switchTab('portfolio')">🛡️ Active Portfolio</button>
-    <button class="tab-btn" onclick="switchTab('watchlist')">📊 Master Watchlist</button>
-    <button class="tab-btn" onclick="switchTab('ledger')">📓 Paper Trade Ledger</button>
-    <button class="tab-btn" onclick="switchTab('logic')">🧠 Engine Logic</button>
-  </div>
-
-  <!-- TAB 1: WEEKLY RECOMMENDATIONS -->
-  <div id="recommendations" class="tab-content active">
-    <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">
-      Top actionable buy signals generated for fresh capital allocation, ranked dynamically by composite score.
-    </p>
-    <div class="card-grid" id="recommendationsGrid">
-      <div style="grid-column: 1 / -1; text-align:center; padding:40px; color:var(--accent-gold);">
-        ⚡ Connecting to Google Sheets API & Fetching Top Fresh Buy Targets...
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 2: ACTIVE PORTFOLIO -->
-  <div id="portfolio" class="tab-content">
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <h4>Current Portfolio Value</h4>
-        <div class="val" id="portVal">₹0.00</div>
-      </div>
-      <div class="kpi-card">
-        <h4>Total Capital Invested</h4>
-        <div class="val" id="portInvested">₹0.00</div>
-      </div>
-      <div class="kpi-card">
-        <h4>Unrealized P&L (₹)</h4>
-        <div class="val" id="portPnlRs">₹0.00</div>
-      </div>
-      <div class="kpi-card">
-        <h4>Unrealized P&L (%)</h4>
-        <div class="val" id="portPnlPct">0.00%</div>
-      </div>
-      <div class="kpi-card">
-        <h4>Portfolio Alpha vs Nifty 50</h4>
-        <div class="val text-green">+2.4% (Outperforming)</div>
-      </div>
-    </div>
-
-    <div class="alert-banner" id="rebalanceWarning" style="display:none;">
-      ⚠️ Position Sizing Alert: One or more portfolio assets exceed the 20% concentration threshold. Consider rebalancing into fresh buy targets.
-    </div>
-
-    <div class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>Asset</th>
-            <th>Qty</th>
-            <th>Buy Price</th>
-            <th>Live CMP</th>
-            <th>Invested</th>
-            <th>Current Value</th>
-            <th>P&L (₹)</th>
-            <th>P&L (%)</th>
-            <th>AI Verdict</th>
-            <th>Action Note / Status</th>
-            <th>Paper Trade</th>
-          </tr>
-        </thead>
-        <tbody id="portfolioBody">
-          <tr><td colspan="11" style="text-align:center; padding:20px;">Loading Active Holdings...</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="logic-box sector-bar-container">
-      <h3>📊 Portfolio Sector Concentration Breakdown</h3>
-      <div style="font-size:13px; color:var(--text-muted); display:flex; justify-content:space-between; margin-bottom:6px;" id="sectorLabels">
-        <span>Loading sector breakdown...</span>
-      </div>
-      <div class="sector-progress" id="sectorBar">
-        <div class="sector-segment" style="width: 100%; background-color: #334155;"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 3: MASTER WATCHLIST -->
-  <div id="watchlist" class="tab-content">
-    <div class="controls-card">
-      <div class="filter-grid">
-        <input type="text" id="searchInput" placeholder="🔍 Search Symbol or Company..." onkeyup="applyFilters()">
-        <select id="recFilter" onchange="applyFilters()">
-          <option value="ALL">All Verdicts</option>
-          <option value="Buy">Buy / Strong Buy</option>
-          <option value="Hold">Hold</option>
-          <option value="Sell">Sell / Strong Sell</option>
-        </select>
-        <select id="heldFilter" onchange="applyFilters()">
-          <option value="ALL">All Watchlist Assets</option>
-          <option value="Yes">Active Portfolio Holdings</option>
-          <option value="No">Watchlist Non-Held</option>
-        </select>
-        <select id="themeFilter" onchange="applyFilters()">
-          <option value="ALL">All Themes / Sectors</option>
-        </select>
-        <select id="tierFilter" onchange="applyFilters()">
-          <option value="ALL">All Relative Quartiles</option>
-          <option value="Top Quartile">🏆 Top Quartile</option>
-          <option value="Upper Mid">🥈 Upper Mid</option>
-          <option value="Lower Mid">🥉 Lower Mid</option>
-          <option value="Bottom Quartile">🔻 Bottom Quartile</option>
-        </select>
-      </div>
-
-      <div class="controls-action-bar">
-        <div class="preset-chips">
-          <div class="chip active" id="chip-ALL" onclick="setPreset('ALL')">Reset Filters</div>
-          <div class="chip" id="chip-TOP" onclick="setPreset('TOP_TARGETS')">🎯 Top Execution Candidates</div>
-          <div class="chip" id="chip-HOLDINGS" onclick="setPreset('HOLDINGS')">🛡️ Active Portfolio</div>
-          <div class="chip" id="chip-SURGE" onclick="setPreset('VOLUME_SURGE')">🔥 Volume Surge (>1.2x)</div>
-          <div class="chip" id="chip-WARNINGS" onclick="setPreset('WARNINGS')">⚠️ Exit / Review Warnings</div>
+    <header>
+        <div class="logo-group">
+            <span class="logo-title">KKH Investment Portfolio</span>
+            <span class="logo-badge">HKS Automations v3.2</span>
         </div>
-        <div class="action-btns">
-          <button class="btn" onclick="copyWhatsAppBriefing()">📋 Copy Briefing</button>
-          <button class="btn" onclick="exportToCSV()">📥 Export CSV</button>
+        <div class="market-indices" id="marketIndices">
+            <div class="index-item">NIFTY 50: <span class="index-val mono" id="niftyVal">--</span></div>
+            <div class="index-item">SENSEX: <span class="index-val mono" id="sensexVal">--</span></div>
+            <button class="btn" onclick="fetchLiveDashboardData()">↻ Sync Sheet</button>
         </div>
-      </div>
-    </div>
+    </header>
 
-    <div class="table-wrapper">
-      <table id="watchlistTable">
-        <thead>
-          <tr>
-            <th onclick="sortTable('Company')">Company</th>
-            <th onclick="sortTable('Theme')">Theme</th>
-            <th onclick="sortTable('CMP')">CMP (₹)</th>
-            <th onclick="sortTable('High52')">52W High</th>
-            <th onclick="sortTable('Dist52W')">Room to High</th>
-            <th onclick="sortTable('VolSurge')">Vol Surge</th>
-            <th onclick="sortTable('OverallScore')">Score ▲▼</th>
-            <th onclick="sortTable('Tier')">Relative Rank</th>
-            <th onclick="sortTable('Recommendation')">Verdict</th>
-            <th>Horizon</th>
-            <th>AI Thesis / Remarks</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="watchlistBody">
-          <tr><td colspan="12" style="text-align:center; padding:20px;">Loading Watchlist Data...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+    <div class="container">
 
-  <!-- TAB 4: PAPER TRADING LEDGER -->
-  <div id="ledger" class="tab-content">
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <h4>Virtual Starting Capital</h4>
-        <div class="val">₹10,00,000.00</div>
-      </div>
-      <div class="kpi-card">
-        <h4>Allocated Outlay</h4>
-        <div class="val" id="paperAllocated">₹0.00</div>
-      </div>
-      <div class="kpi-card">
-        <h4>Available Cash Balance</h4>
-        <div class="val" id="paperCash">₹10,00,000.00</div>
-      </div>
-      <div class="kpi-card">
-        <h4>Unrealized Paper P&L</h4>
-        <div class="val" id="paperUnrealized">₹0.00</div>
-      </div>
-      <div class="kpi-card">
-        <h4>Executed Paper Trades</h4>
-        <div class="val" id="paperCount">0</div>
-      </div>
-    </div>
-
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="color:var(--accent-gold); font-size:16px;">📓 Simulated Active Paper Positions</h3>
-    </div>
-
-    <div class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Symbol</th>
-            <th>Buy CMP (₹)</th>
-            <th>Qty</th>
-            <th>Total Outlay (₹)</th>
-            <th>Live CMP (₹)</th>
-            <th>Unrealized P&L (%)</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="paperTradesBody">
-          <tr><td colspan="8" style="text-align:center; padding:20px; color:var(--text-muted);">No paper trades executed yet. Click "⚡ Paper Trade" on any recommendation to test execution.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- TAB 5: ENGINE LOGIC REVIEW -->
-  <div id="logic" class="tab-content">
-    <div class="grid-2">
-      <div class="logic-box">
-        <h3>📊 Scoring Matrix Weights (0–100 Scale)</h3>
-        <div class="logic-item">
-          <strong>1. Fundamental / Quality (25%)</strong>
-          <p>ROE (≥20% = 8pt), ROCE (≥20% = 8pt), Debt/Equity (≤0.3 = 6pt), Promoter Holding (≥50% = 3pt).</p>
-        </div>
-        <div class="logic-item">
-          <strong>2. Growth Momentum (15%)</strong>
-          <p>Revenue Growth YoY (≥20% = 8pt) + Profit Growth YoY (≥20% = 7pt).</p>
-        </div>
-        <div class="logic-item">
-          <strong>3. Valuation Banding (15%)</strong>
-          <p>P/E ≤15 (15pt), P/E 15–25 (11.25pt), P/E &gt;25 (4pt).</p>
-        </div>
-        <div class="logic-item">
-          <strong>4. Technical Indicators (15%)</strong>
-          <p>CMP &gt; EMA200 (5pt), CMP &gt; EMA50 (3pt), RSI 40–65 Band (4pt).</p>
-        </div>
-        <div class="logic-item">
-          <strong>5. Sector & Risk Overlays (20%)</strong>
-          <p>Theme Score (AI/Defence/Grid = 10pt), Debt Risk Safety (10pt).</p>
-        </div>
-        <div class="logic-item">
-          <strong>6. Institutional & News Sentiment (10%)</strong>
-          <p>FII Holding ≥20% (5pt), Groq Llama 3.3 News Sentiment Score (0–5pt).</p>
-        </div>
-      </div>
-
-      <div class="logic-box">
-        <h3>⚖️ Decision Engine & Time Horizon Rules</h3>
-        <div class="logic-item">
-          <strong>Recommendation Cutoffs (Title Case)</strong>
-          <p><span class="badge buy">Strong Buy</span> ≥85 | <span class="badge buy">Buy</span> ≥75 | <span class="badge hold">Hold</span> 50–74 | <span class="badge sell">Sell</span> 35–49 | <span class="badge sell">Strong Sell</span> &lt;35</p>
-        </div>
-        <div class="logic-item">
-          <strong>Relative Ranking Overlay</strong>
-          <p>Computes cohort percentile ranks (🏆 Top Quartile, 🥈 Upper Mid, 🥉 Lower Mid, 🔻 Bottom Quartile) to highlight relative leaders when market is expensive.</p>
-        </div>
-        <div class="logic-item">
-          <strong>Time Horizon Logic</strong>
-          <p>• <strong>Buy</strong>: Long-Term Compounder (Fund ≥18) or Short-Term Swing (Tech ≥10).<br>
-             • <strong>Hold</strong>: Core Hold (Quarterly Review) or Tactical Hold (Watch Technicals).<br>
-             • <strong>Sell</strong>: Exit / Reallocate (1-2 Wks).</p>
-        </div>
-        <div class="logic-item">
-          <strong>Yahoo Finance Market Engine</strong>
-          <p>Direct API queries (`.NS` tickers) with automatic comma sanitization (`3,288` → `3288`) for split-adjusted 52W High/Low data.</p>
-        </div>
-      </div>
-    </div>
-
-    <h3 style="color: var(--accent-gold); margin-bottom: 12px;">📑 Master Evaluated Stocks Score Breakdown Matrix</h3>
-    <div class="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>Symbol</th>
-            <th>Fund. (25)</th>
-            <th>Growth (15)</th>
-            <th>Val. (15)</th>
-            <th>Tech. (15)</th>
-            <th>Sector (10)</th>
-            <th>Risk (10)</th>
-            <th>Inst. (5)</th>
-            <th>News (5)</th>
-            <th>Overall Score</th>
-            <th>Verdict</th>
-          </tr>
-        </thead>
-        <tbody id="matrixBody">
-          <tr><td colspan="11" style="text-align:center; padding:20px;">Loading Score Matrix...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- MODAL OVERLAY: EXECUTE PAPER TRADE -->
-  <div class="modal-overlay" id="tradeModal" style="display:none;">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--card-border); padding-bottom:12px; margin-bottom:16px;">
-        <h3 style="color:#fff; font-size:16px;">⚡ Execute Paper Trade</h3>
-        <button onclick="closeTradeModal()" style="background:transparent; border:none; color:var(--text-muted); cursor:pointer; font-size:18px;">✕</button>
-      </div>
-
-      <form onsubmit="handleExecuteTrade(event)">
-        <div style="margin-bottom:12px;">
-          <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:4px;">Asset Symbol</label>
-          <input type="text" id="modalSymbol" readonly style="font-weight:700; color:var(--accent-gold);">
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('tab-paper')">📓 Paper Trade Ledger</button>
+            <button class="tab-btn" onclick="switchTab('tab-recs')">🎯 Weekly Recommendations</button>
+            <button class="tab-btn" onclick="switchTab('tab-holdings')">🛡️ Active Portfolio</button>
+            <button class="tab-btn" onclick="switchTab('tab-watchlist')">📊 Master Watchlist</button>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
-          <div>
-            <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:4px;">Buy Price (₹)</label>
-            <input type="number" step="0.01" id="modalPrice" required>
-          </div>
-          <div>
-            <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:4px;">Quantity</label>
-            <input type="number" min="1" id="modalQty" value="10" required>
-          </div>
-        </div>
-
-        <div style="background:#0f172a; padding:12px; border-radius:6px; font-size:12px; color:var(--text-muted); margin-bottom:16px; border:1px solid var(--card-border);">
-          This order will be logged instantly in your local Paper Trade Ledger with real-time performance tracking against Google Sheet CMPs.
-        </div>
-
-        <div style="display:flex; gap:10px;">
-          <button type="button" onclick="closeTradeModal()" class="btn" style="width:50%;">Cancel</button>
-          <button type="submit" class="btn-green" style="width:50%;">Confirm Buy</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script>
-    // 📍 PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL HERE
-    const API_URL = "https://script.google.com/macros/s/AKfycbxc8gGzW4hv3e2rV9alPl_mZ8hRk-2NRJzM_UGFTDrxE7bK3eCloDny8LIhfJ5vlQem/exec";
-
-    // Dynamic Global State
-    let localWatchlist = [];
-    let currentWatchlist = [];
-    let paperTrades = JSON.parse(localStorage.getItem('hks_paper_trades')) || [];
-    let sortState = { col: 'OverallScore', dir: 'desc' };
-
-    // 🧠 BULLETPROOF FIELD ACCESSOR (Handles raw headers and camelCase JSON)
-    function getVal(obj, searchTerms) {
-      if (!obj || typeof obj !== 'object') return null;
-      const keys = Object.keys(obj);
-      for (let term of searchTerms) {
-        if (obj[term] !== undefined && obj[term] !== null && obj[term] !== '') return obj[term];
-        const cleanTerm = term.toLowerCase().replace(/[^a-z0-9]/g, '');
-        const fuzzyKey = keys.find(k => k.toLowerCase().replace(/[^a-z0-9]/g, '').includes(cleanTerm));
-        if (fuzzyKey && obj[fuzzyKey] !== undefined && obj[fuzzyKey] !== null && obj[fuzzyKey] !== '') {
-          return obj[fuzzyKey];
-        }
-      }
-      return null;
-    }
-
-    // --- FETCH LIVE DATA FROM GOOGLE APPS SCRIPT WEB APP ---
-    async function fetchLiveData() {
-      const recGrid = document.getElementById("recommendationsGrid");
-      
-      if (!API_URL || API_URL.includes("YOUR_DEPLOYMENT_ID_HERE")) {
-        recGrid.innerHTML = `
-          <div style="grid-column: 1 / -1; text-align:center; padding:30px; color:var(--red-sell); background:var(--card-bg); border-radius:10px; border:1px solid var(--red-sell);">
-            ⚠️ <strong>Web App URL Not Configured</strong><br>
-            <span style="font-size:12px; color:var(--text-muted);">Please paste your deployed Google Apps Script Web App URL into <code>const API_URL</code> in index.html.</span>
-          </div>`;
-        return;
-      }
-
-      try {
-        const response = await fetch(API_URL);
-        const data = await response.json();
-
-        if (data.error) {
-          console.error("Apps Script Returned Error:", data.error);
-          recGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding:20px; color:var(--red-sell);">Apps Script Error: ${data.error}</div>`;
-          return;
-        }
-
-        // 1. Update Execution Timestamp Banner
-        if (data.timestamp) {
-          const tsBadge = document.getElementById("lastUpdated");
-          if (tsBadge) tsBadge.innerText = `Updated: ${data.timestamp}`;
-        }
-
-        // 2. Update Live NIFTY 50 & SENSEX Benchmarks
-        if (data.indices) {
-          if (data.indices["NIFTY 50"] && data.indices["NIFTY 50"].formatted) {
-            document.getElementById("niftyVal").innerText = data.indices["NIFTY 50"].formatted;
-          }
-          if (data.indices["SENSEX"] && data.indices["SENSEX"].formatted) {
-            document.getElementById("sensexVal").innerText = data.indices["SENSEX"].formatted;
-          }
-        }
-
-        // 3. Process Dynamic Watchlist Data from Google Sheet
-        if (data.watchlist && data.watchlist.length > 0) {
-          localWatchlist = processSheetWatchlist(data.watchlist);
-          currentWatchlist = [...localWatchlist];
-
-          // Dynamic Render Across All Components
-          populateThemeDropdown(localWatchlist);
-          renderTickerTape();
-          renderRecommendationsGrid(localWatchlist);
-          applyFilters();
-          renderMatrix();
-          renderDynamicPortfolio(data.holdings || data.watchlist);
-          renderPaperTradesLedger();
-        } else {
-          recGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding:20px;">No stocks found in Google Sheet payload.</div>`;
-        }
-
-      } catch (err) {
-        console.error("Live API fetch failed:", err);
-        recGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding:20px; color:var(--red-sell);">Failed to fetch live API data. Verify Web App is deployed to 'Anyone'.</div>`;
-      }
-    }
-
-    // --- DYNAMIC DATA PROCESSOR WITH BULLETPROOF KEY EXTRACTOR ---
-    function processSheetWatchlist(sheetRows) {
-      const parsedRows = sheetRows.map(s => {
-        const rawScore = getVal(s, ['Overall Score', 'OverallScore', 'Total Score', 'Score']);
-        return { raw: s, score: parseFloat(rawScore) || 0 };
-      });
-
-      parsedRows.sort((a, b) => b.score - a.score);
-      const totalCount = parsedRows.length;
-
-      return parsedRows.map((item, idx) => {
-        const s = item.raw;
-        const rank = idx + 1;
-        const percentile = totalCount > 0 ? ((totalCount - rank) / totalCount) * 100 : 0;
-        
-        let tier = 'Lower Mid';
-        if (percentile >= 75) tier = '🏆 Top Quartile';
-        else if (percentile >= 50) tier = '🥈 Upper Mid';
-        else if (percentile >= 25) tier = '🥉 Lower Mid';
-        else tier = '🔻 Bottom Quartile';
-
-        const rawCmp = getVal(s, ['CMP (Rs)', 'CMP', 'Price', 'Close']);
-        const cmpVal = typeof rawCmp === 'string' ? parseFloat(rawCmp.replace(/[₹$,\s]/g, '')) || 0 : (parseFloat(rawCmp) || 0);
-
-        const rawHigh = getVal(s, ['52W High', 'High52', 'High']);
-        const highVal = typeof rawHigh === 'string' ? parseFloat(rawHigh.replace(/[₹$,\s]/g, '')) || 0 : (parseFloat(rawHigh) || 0);
-
-        const rawDist = getVal(s, ['Dist to 52W High %', 'Dist52W', 'Room']);
-        const distVal = rawDist !== null ? parseFloat(rawDist) : (highVal > 0 ? ((cmpVal - highVal) / highVal) * 100 : 0);
-
-        const isHeldVal = String(getVal(s, ['Is Held', 'IsHeld', 'Holding']) || 'No').trim();
-
-        return {
-          Company: String(getVal(s, ['Company', 'Name', 'Asset']) || 'Unknown').trim(),
-          Symbol: String(getVal(s, ['NSE Symbol', 'Symbol', 'Ticker']) || '').trim(),
-          Theme: String(getVal(s, ['Theme', 'Sector']) || '').trim(),
-          CMP: cmpVal,
-          High52: highVal,
-          Low52: parseFloat(getVal(s, ['52W Low', 'Low52'])) || 0,
-          Dist52W: distVal,
-          VolSurge: parseFloat(getVal(s, ['Volume Surge', 'VolSurge'])) || 0,
-          OverallScore: item.score,
-          FundamentalScore: parseInt(getVal(s, ['Fundamental Score', 'FundamentalScore'])) || 0,
-          GrowthScore: parseInt(getVal(s, ['Growth Score', 'GrowthScore'])) || 0,
-          ValuationScore: parseFloat(getVal(s, ['Valuation Score', 'ValuationScore'])) || 0,
-          TechnicalScore: parseInt(getVal(s, ['Technical Score', 'TechnicalScore'])) || 0,
-          SectorScore: parseInt(getVal(s, ['Sector Score', 'SectorScore'])) || 0,
-          RiskScore: parseInt(getVal(s, ['Risk Score', 'RiskScore'])) || 0,
-          InstitutionalScore: parseInt(getVal(s, ['Institutional Score', 'InstitutionalScore'])) || 0,
-          NewsScore: parseInt(getVal(s, ['News Score', 'NewsScore'])) || 0,
-          Recommendation: String(getVal(s, ['Recommendation', 'Action', 'Verdict']) || 'Hold').trim(),
-          TimeHorizon: String(getVal(s, ['Time Horizon', 'TimeHorizon', 'Horizon']) || 'N/A').trim(),
-          Rank: `#${rank} of ${totalCount}`,
-          Tier: tier,
-          IsHeld: isHeldVal === 'Yes' || isHeldVal === 'true' || isHeldVal === 'TRUE' ? 'Yes' : 'No',
-          Remarks: String(getVal(s, ['Remarks', 'Thesis', 'Reason']) || '').trim(),
-          ActionNote: String(getVal(s, ['Action Note', 'ActionNote', 'Status']) || '').trim()
-        };
-      });
-    }
-
-    // --- RENDER TAB 1: EXECUTIVE RECOMMENDATIONS CARD GRID ---
-    function renderRecommendationsGrid(stocks) {
-      const grid = document.getElementById("recommendationsGrid");
-      const freshBuys = stocks.filter(s => s.IsHeld !== 'Yes' && s.Recommendation.toUpperCase().includes('BUY')).slice(0, 4);
-
-      if (freshBuys.length === 0) {
-        grid.innerHTML = `
-          <div style="grid-column: 1 / -1; text-align:center; padding:40px; color:var(--text-muted); background:var(--card-bg); border-radius:10px; border:1px solid var(--card-border);">
-            No fresh Buy recommendations active for this cycle.
-          </div>`;
-        return;
-      }
-
-      grid.innerHTML = freshBuys.map(s => {
-        return `
-          <div class="rec-card">
-            <div>
-              <div class="rec-card-header">
-                <div>
-                  <div class="rec-card-title">${s.Company}</div>
-                  <div class="rec-card-sub">${s.Symbol} • ${s.Rank}</div>
+        <div id="tab-paper" class="tab-content active">
+            
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <h4>Initial Capital</h4>
+                    <div class="val mono" id="pwInitialCapital">₹10,00,000.00</div>
+                    <div class="sub">Starting Cash Allocation</div>
                 </div>
-                <span class="badge buy">${s.Recommendation}</span>
-              </div>
-
-              <div class="rec-metrics-grid">
-                <div>
-                  <span style="font-size:11px; color:var(--text-muted); display:block;">Current Price (CMP)</span>
-                  <div class="rec-metric-val">₹${s.CMP.toLocaleString('en-IN', {maximumFractionDigits:2})}</div>
+                <div class="kpi-card">
+                    <h4>Allocated Outlay</h4>
+                    <div class="val mono text-blue" id="pwAllocatedOutlay">₹0.00</div>
+                    <div class="sub">Open Trade Exposure</div>
                 </div>
-                <div>
-                  <span style="font-size:11px; color:var(--text-muted); display:block;">Room to 52W High</span>
-                  <div class="rec-metric-val text-green">${s.Dist52W.toFixed(1)}%</div>
+                <div class="kpi-card">
+                    <h4>Available Cash Balance</h4>
+                    <div class="val mono text-gold" id="pwAvailableCash">₹10,00,000.00</div>
+                    <div class="sub">Free Buying Power</div>
                 </div>
-              </div>
-
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                <span style="font-size:12px; color:var(--text-muted);">Overall Score: <strong style="color:#fff;">${s.OverallScore} / 100</strong></span>
-                <span class="badge rank">${s.Tier}</span>
-              </div>
-
-              <div class="thesis-box">
-                <strong style="color:#fff; display:block; margin-bottom:4px;">AI Thesis:</strong>
-                ${s.Remarks || 'No news thesis logged.'}
-              </div>
+                <div class="kpi-card">
+                    <h4>Live Open P&L</h4>
+                    <div class="val mono" id="pwUnrealizedPnl">₹0.00</div>
+                    <div class="sub">Unrealized Paper Return</div>
+                </div>
+                <div class="kpi-card">
+                    <h4>Net Asset Value (NAV)</h4>
+                    <div class="val mono text-green" id="pwNAV">₹10,00,000.00</div>
+                    <div class="sub">Total Account Value</div>
+                </div>
             </div>
 
-            <button onclick="openTradeModal('${s.Symbol}', ${s.CMP})" class="btn-green">⚡ Paper Trade</button>
-          </div>`;
-      }).join('');
-    }
+            <div class="table-wrapper">
+                <div class="table-header-bar">
+                    <div class="table-title">⚡ Active Paper Positions (<span id="activePositionsCount">0</span>)</div>
+                    <button class="btn btn-green" onclick="openCustomTradeModal()">+ Custom Trade</button>
+                </div>
+                <table id="activeTradesTable">
+                    <thead>
+                        <tr>
+                            <th>Trade ID</th>
+                            <th>Entry Date</th>
+                            <th>NSE Symbol</th>
+                            <th>Buy Price (₹)</th>
+                            <th>Qty</th>
+                            <th>Total Outlay (₹)</th>
+                            <th>CMP (₹)</th>
+                            <th>Unrealized P&L (₹)</th>
+                            <th>Return (%)</th>
+                            <th>Trailing Stop (₹)</th>
+                            <th>Target (₹)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activeTradesBody">
+                        <tr><td colspan="12" style="text-align:center; color: var(--text-muted);">Loading active paper positions...</td></tr>
+                    </tbody>
+                </table>
+            </div>
 
-    // --- RENDER TAB 2: DYNAMIC ACTIVE PORTFOLIO ---
-    function renderDynamicPortfolio(sheetRows) {
-      const tbody = document.getElementById("portfolioBody");
-      const heldItems = localWatchlist.filter(s => s.IsHeld === 'Yes');
+            <div class="table-wrapper">
+                <div class="table-header-bar">
+                    <div class="table-title">📜 Closed Trades Audit Trail</div>
+                    <div class="filter-bar">
+                        <select class="filter-select" id="timeFilter" onchange="applyAuditFilters()">
+                            <option value="ALL">All Time</option>
+                            <option value="30">Last 1 Month (30 Days)</option>
+                            <option value="90">Last 3 Months (90 Days)</option>
+                            <option value="180">Last 6 Months (180 Days)</option>
+                            <option value="365">Last 1 Year (365 Days)</option>
+                            <option value="YTD">Year to Date (YTD)</option>
+                        </select>
+                        <input type="text" class="filter-input" id="symbolFilter" placeholder="Filter by Symbol..." onkeyup="applyAuditFilters()">
+                    </div>
+                </div>
 
-      if (heldItems.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding:20px;">No active portfolio holdings marked in sheet.</td></tr>`;
-        return;
-      }
+                <div style="background: rgba(15, 23, 42, 0.4); padding: 8px 18px; border-bottom: 1px solid var(--card-border); font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+                    <span>Showing <strong id="auditFilteredCount" class="text-blue">0</strong> closed trades</span>
+                    <span>Filtered Realized P&L: <strong id="auditFilteredPnl" class="mono">₹0.00</strong></span>
+                </div>
 
-      let totalInvested = 0;
-      let totalCurrent = 0;
-      let hasOverweightAlert = false;
+                <div class="scrollable-table-container">
+                    <table id="closedTradesTable">
+                        <thead>
+                            <tr>
+                                <th>Entry Date</th>
+                                <th>Exit Date</th>
+                                <th>Trade ID</th>
+                                <th>NSE Symbol</th>
+                                <th>Buy Price (₹)</th>
+                                <th>Exit Price (₹)</th>
+                                <th>Qty</th>
+                                <th>Realized P&L (₹)</th>
+                                <th>Return (%)</th>
+                                <th>Exit Rationale</th>
+                            </tr>
+                        </thead>
+                        <tbody id="closedTradesBody">
+                            <tr><td colspan="10" style="text-align:center; color: var(--text-muted);">No closed trade records found.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
-      tbody.innerHTML = heldItems.map(s => {
-        const cmp = s.CMP;
-        const invVal = parseFloat(getVal(s, ['Invested Value (Rs)', 'InvestedValue'])) || (cmp * 10);
-        const currVal = parseFloat(getVal(s, ['Current Value (Rs)', 'CurrentValue'])) || (cmp * 10);
-        const pnlRs = currVal - invVal;
-        const pnlPct = invVal > 0 ? (pnlRs / invVal) * 100 : 0;
-        const badgeClass = s.Recommendation.toUpperCase().includes('BUY') ? 'buy' : (s.Recommendation.toUpperCase().includes('SELL') ? 'sell' : 'hold');
-        const colorClass = pnlRs >= 0 ? 'text-green' : 'text-red';
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <h4>Win Rate (%)</h4>
+                    <div class="val mono text-green" id="statWinRate">0.0%</div>
+                    <div class="sub">Closed Profit Accuracy</div>
+                </div>
+                <div class="kpi-card">
+                    <h4>Profit Factor Ratio</h4>
+                    <div class="val mono text-gold" id="statProfitFactor">0.00</div>
+                    <div class="sub">Gross Gains vs Losses</div>
+                </div>
+                <div class="kpi-card">
+                    <h4>Gross Realized Gains</h4>
+                    <div class="val mono text-green" id="statGrossGains">₹0.00</div>
+                    <div class="sub">Booked Profits</div>
+                </div>
+                <div class="kpi-card">
+                    <h4>Gross Realized Losses</h4>
+                    <div class="val mono text-red" id="statGrossLosses">₹0.00</div>
+                    <div class="sub">Booked Losses</div>
+                </div>
+            </div>
 
-        totalInvested += invVal;
-        totalCurrent += currVal;
+        </div>
 
-        return `
-          <tr>
-            <td><strong>${s.Company}</strong><br><small class="text-muted">${s.Symbol}</small></td>
-            <td>-</td>
-            <td>-</td>
-            <td>₹${cmp.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
-            <td>₹${invVal.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
-            <td>₹${currVal.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
-            <td class="${colorClass}">${pnlRs >= 0 ? '+' : ''}₹${pnlRs.toFixed(2)}</td>
-            <td class="${colorClass}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</td>
-            <td><span class="badge ${badgeClass}">${s.Recommendation}</span></td>
-            <td>${s.ActionNote || 'Active Holding'}</td>
-            <td><button onclick="openTradeModal('${s.Symbol}', ${cmp})" class="btn" style="padding:4px 8px; font-size:11px;">+ Trade</button></td>
-          </tr>`;
-      }).join('');
+        <div id="tab-recs" class="tab-content">
+            <div class="rec-grid" id="recsCardGrid">
+                </div>
+        </div>
 
-      const totalPnl = totalCurrent - totalInvested;
-      const totalPnlPct = totalInvested > 0 ? (totalPnl / totalInvested) * 100 : 0;
+        <div id="tab-holdings" class="tab-content">
+            <div class="table-wrapper">
+                <div class="table-header-bar">
+                    <div class="table-title">🛡️ Long-Term Portfolio Holdings</div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>NSE Symbol</th>
+                            <th>Buy Date</th>
+                            <th>Qty</th>
+                            <th>Buy Price (₹)</th>
+                            <th>CMP (₹)</th>
+                            <th>Invested (₹)</th>
+                            <th>Current Value (₹)</th>
+                            <th>Unrealized P&L (₹)</th>
+                            <th>Return (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="holdingsTableBody">
+                        <tr><td colspan="9" style="text-align:center;">Loading holdings data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
-      document.getElementById("portVal").innerText = `₹${totalCurrent.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
-      document.getElementById("portInvested").innerText = `₹${totalInvested.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
-      
-      const pnlRsEl = document.getElementById("portPnlRs");
-      pnlRsEl.innerText = `${totalPnl >= 0 ? '+' : ''}₹${totalPnl.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
-      pnlRsEl.className = `val ${totalPnl >= 0 ? 'text-green' : 'text-red'}`;
+        <div id="tab-watchlist" class="tab-content">
+            <div class="table-wrapper">
+                <div class="table-header-bar">
+                    <div class="table-title">📊 Master Stock Watchlist</div>
+                </div>
+                <table id="watchlistTable">
+                    <thead>
+                        <tr>
+                            <th>Company / Ticker</th>
+                            <th>CMP (₹)</th>
+                            <th>52W High</th>
+                            <th>Dist to High (%)</th>
+                            <th>RSI(14)</th>
+                            <th>Overall Score</th>
+                            <th>Verdict</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="watchlistTableBody">
+                        <tr><td colspan="8" style="text-align:center;">Loading watchlist data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
-      const pnlPctEl = document.getElementById("portPnlPct");
-      pnlPctEl.innerText = `${totalPnlPct >= 0 ? '+' : ''}${totalPnlPct.toFixed(2)}%`;
-      pnlPctEl.className = `val ${totalPnlPct >= 0 ? 'text-green' : 'text-red'}`;
+    </div>
 
-      // Render Concentration Bar
-      const sectorLabels = document.getElementById("sectorLabels");
-      const sectorBar = document.getElementById("sectorBar");
-      let labelsHtml = "";
-      let segmentsHtml = "";
-      const colors = ['#38bdf8', '#a855f7', '#22c55e', '#f59e0b', '#ef4444'];
+    <div class="modal-overlay" id="customTradeModal">
+        <div class="modal-box">
+            <div class="modal-title">
+                <span>⚡ Execute Custom Paper Trade</span>
+                <button class="modal-close" onclick="closeCustomTradeModal()">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>NSE Stock Symbol</label>
+                <input type="text" id="customSymbol" placeholder="e.g. NSE:RELIANCE or TATASTEEL" onblur="autofillCustomCmp()">
+            </div>
+            <div class="form-group">
+                <label>Buy Price (₹)</label>
+                <input type="number" step="0.05" id="customBuyPrice" placeholder="Enter execution buy price" oninput="recalcStops()">
+            </div>
+            <div class="form-group">
+                <label>Quantity</label>
+                <input type="number" id="customQty" value="10" oninput="recalcOutlay()">
+            </div>
+            <div class="form-group">
+                <label>Total Outlay: <span id="customOutlayVal" class="mono text-gold">₹0.00</span></label>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                    <label>Trailing Stop (₹)</label>
+                    <input type="number" step="0.05" id="customSL" placeholder="Stop-loss floor">
+                </div>
+                <div class="form-group">
+                    <label>Target Price (₹)</label>
+                    <input type="number" step="0.05" id="customTarget" placeholder="Take-profit target">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Custom Thesis / Rationale</label>
+                <input type="text" id="customRationale" placeholder="e.g. Technical Swing Breakout">
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+                <button class="btn" onclick="closeCustomTradeModal()">Cancel</button>
+                <button class="btn btn-green" onclick="submitCustomPaperBuy()">Confirm Order</button>
+            </div>
+        </div>
+    </div>
 
-      heldItems.forEach((s, i) => {
-        const currVal = s.CMP * 10;
-        const weightPct = totalCurrent > 0 ? (currVal / totalCurrent) * 100 : 0;
-        if (weightPct > 20) hasOverweightAlert = true;
+    <div class="modal-overlay" id="closePositionModal">
+        <div class="modal-box">
+            <div class="modal-title">
+                <span>🔴 Close Paper Position</span>
+                <button class="modal-close" onclick="closeCloseModal()">&times;</button>
+            </div>
+            <p style="font-size: 0.9rem; margin-bottom: 14px; color: var(--text-muted);">
+                Are you sure you want to exit <strong id="closeTradeSymbol" class="text-main">--</strong> (<span id="closeTradeId" class="mono">--</span>)?
+            </p>
+            <div class="form-group">
+                <label>Exit Price (₹)</label>
+                <input type="number" step="0.05" id="closeExitPrice">
+            </div>
+            <div class="form-group">
+                <label>Exit Rationale</label>
+                <select id="closeRationale">
+                    <option value="Manual Close">Manual Portfolio Exit</option>
+                    <option value="Target Hit">Target Price Hit</option>
+                    <option value="Trailing Stop Triggered">Trailing Stop Breach</option>
+                    <option value="Rebalancing">Portfolio Rebalancing</option>
+                </select>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px;">
+                <button class="btn" onclick="closeCloseModal()">Cancel</button>
+                <button class="btn btn-red" onclick="submitClosePosition()">Confirm Exit</button>
+            </div>
+        </div>
+    </div>
 
-        labelsHtml += `<span>${s.Company}: ${weightPct.toFixed(1)}%</span> `;
-        segmentsHtml += `<div class="sector-segment" style="width:${weightPct}%; background-color:${colors[i % colors.length]};"></div>`;
-      });
+    <script>
+        // CONFIGURATION & GLOBAL STATE
+        const APPS_SCRIPT_API_URL = "https://script.google.com/macros/s/AKfycbxc8gGzW4hv3e2rV9alPl_mZ8hRk-2NRJzM_UGFTDrxE7bK3eCloDny8LIhfJ5vlQem/exec"; // Your Google Apps Script Web App Endpoint URL
+        let globalDashboardData = null;
+        let pendingCloseTradeId = null;
 
-      sectorLabels.innerHTML = labelsHtml;
-      sectorBar.innerHTML = segmentsHtml;
-      document.getElementById("rebalanceWarning").style.display = hasOverweightAlert ? 'flex' : 'none';
-    }
+        // FORMATTING HELPERS
+        const fmtRs = (val) => "₹" + (parseFloat(val) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const fmtPct = (val) => ((parseFloat(val) || 0)).toFixed(1) + "%";
 
-    // --- RENDER TICKER TAPE ---
-    function renderTickerTape() {
-      const ticker = document.getElementById("tickerContent");
-      if (localWatchlist.length === 0) return;
+        // INITIALIZATION
+        document.addEventListener("DOMContentLoaded", () => {
+            fetchLiveDashboardData();
+        });
 
-      const items = [...localWatchlist, ...localWatchlist];
-      ticker.innerHTML = items.map(s => {
-        const chgClass = s.Dist52W >= -10 ? 'up' : 'down';
-        const sym = s.Symbol.replace('NSE:', '');
-        return `
-          <div class="ticker-item">
-            <span class="sym">${sym}</span>
-            <span class="price">₹${s.CMP.toLocaleString('en-IN', {maximumFractionDigits:2})}</span>
-            <span class="chg ${chgClass}">${s.Dist52W.toFixed(1)}%</span>
-          </div>`;
-      }).join('');
-    }
-
-    // --- RENDER TAB 3: WATCHLIST TABLE ---
-    function renderWatchlist(items) {
-      const tbody = document.getElementById("watchlistBody");
-      if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:20px;">No stocks match filter criteria.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = items.map(s => {
-        const rec = s.Recommendation || 'Hold';
-        const badgeClass = rec.toUpperCase().includes('BUY') ? 'buy' : (rec.toUpperCase().includes('SELL') ? 'sell' : 'hold');
-        const distColor = s.Dist52W >= -10 ? 'var(--green-buy)' : 'var(--text-main)';
-        
-        return `
-          <tr>
-            <td><strong>${s.Company}</strong><br><small class="text-muted">${s.Symbol}</small></td>
-            <td><small class="text-muted">${s.Theme}</small></td>
-            <td>₹${s.CMP.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
-            <td>₹${s.High52.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
-            <td style="color:${distColor}; font-weight:600;">${s.Dist52W.toFixed(1)}%</td>
-            <td>${s.VolSurge}x</td>
-            <td><strong>${s.OverallScore}</strong></td>
-            <td><span class="badge rank">${s.Tier}</span></td>
-            <td><span class="badge ${badgeClass}">${rec}</span></td>
-            <td style="font-size:12px;">${s.TimeHorizon}</td>
-            <td style="font-size:12px; color:var(--text-muted); min-width:200px;">${s.Remarks}</td>
-            <td><button onclick="openTradeModal('${s.Symbol}', ${s.CMP})" class="btn" style="padding:4px 8px; font-size:11px;">+ Trade</button></td>
-          </tr>`;
-      }).join('');
-    }
-
-    // --- RENDER TAB 5: SCORE MATRIX TABLE ---
-    function renderMatrix() {
-      const tbody = document.getElementById("matrixBody");
-      if (localWatchlist.length === 0) return;
-
-      tbody.innerHTML = localWatchlist.map(s => {
-        const rec = s.Recommendation || 'Hold';
-        const badgeClass = rec.toUpperCase().includes('BUY') ? 'buy' : (rec.toUpperCase().includes('SELL') ? 'sell' : 'hold');
-        return `
-          <tr>
-            <td><strong>${s.Symbol.replace('NSE:', '')}</strong></td>
-            <td>${s.FundamentalScore}</td>
-            <td>${s.GrowthScore}</td>
-            <td>${s.ValuationScore}</td>
-            <td>${s.TechnicalScore}</td>
-            <td>${s.SectorScore}</td>
-            <td>${s.RiskScore}</td>
-            <td>${s.InstitutionalScore}</td>
-            <td>${s.NewsScore}</td>
-            <td><strong>${s.OverallScore}</strong></td>
-            <td><span class="badge ${badgeClass}">${rec}</span></td>
-          </tr>`;
-      }).join('');
-    }
-
-    // --- RENDER TAB 4: PAPER TRADES LEDGER ---
-    function renderPaperTradesLedger() {
-      const tbody = document.getElementById("paperTradesBody");
-      if (paperTrades.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--text-muted);">No paper trades executed yet. Click "⚡ Paper Trade" on any recommendation to test execution.</td></tr>`;
-        document.getElementById("paperAllocated").innerText = "₹0.00";
-        document.getElementById("paperCash").innerText = "₹10,00,000.00";
-        document.getElementById("paperUnrealized").innerText = "₹0.00";
-        document.getElementById("paperCount").innerText = "0";
-        return;
-      }
-
-      let totalOutlay = 0;
-      let totalUnrealized = 0;
-
-      tbody.innerHTML = paperTrades.map((t, idx) => {
-        const stock = localWatchlist.find(s => s.Symbol.includes(t.symbol) || s.Company.toUpperCase().includes(t.symbol));
-        const liveCMP = stock ? stock.CMP : t.buyPrice;
-        const currentVal = liveCMP * t.qty;
-        const pnlRs = currentVal - t.totalOutlay;
-        const pnlPct = t.totalOutlay > 0 ? (pnlRs / t.totalOutlay) * 100 : 0;
-        const colorClass = pnlRs >= 0 ? 'text-green' : 'text-red';
-
-        totalOutlay += t.totalOutlay;
-        totalUnrealized += pnlRs;
-
-        return `
-          <tr>
-            <td style="font-size:12px; color:var(--text-muted);">${t.date}</td>
-            <td><strong>${t.symbol}</strong></td>
-            <td>₹${t.buyPrice.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
-            <td>${t.qty}</td>
-            <td>₹${t.totalOutlay.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
-            <td>₹${liveCMP.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
-            <td class="${colorClass}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</td>
-            <td><button onclick="deleteTrade(${idx})" style="background:transparent; border:none; color:var(--red-sell); cursor:pointer; font-size:12px;">Delete</button></td>
-          </tr>`;
-      }).join('');
-
-      const cashBalance = 1000000 - totalOutlay;
-      document.getElementById("paperAllocated").innerText = `₹${totalOutlay.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
-      document.getElementById("paperCash").innerText = `₹${cashBalance.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
-      
-      const unrealizedEl = document.getElementById("paperUnrealized");
-      unrealizedEl.innerText = `${totalUnrealized >= 0 ? '+' : ''}₹${totalUnrealized.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
-      unrealizedEl.className = `val ${totalUnrealized >= 0 ? 'text-green' : 'text-red'}`;
-
-      document.getElementById("paperCount").innerText = paperTrades.length;
-    }
-
-    function openTradeModal(symbol, price) {
-      document.getElementById("modalSymbol").value = symbol.replace('NSE:', '').trim();
-      document.getElementById("modalPrice").value = price;
-      document.getElementById("tradeModal").style.display = "flex";
-    }
-
-    function closeTradeModal() {
-      document.getElementById("tradeModal").style.display = "none";
-    }
-
-    function handleExecuteTrade(e) {
-      e.preventDefault();
-      const symbol = document.getElementById("modalSymbol").value;
-      const buyPrice = parseFloat(document.getElementById("modalPrice").value) || 0;
-      const qty = parseInt(document.getElementById("modalQty").value) || 1;
-
-      const newTrade = {
-        date: new Date().toLocaleDateString('en-IN'),
-        symbol: symbol,
-        buyPrice: buyPrice,
-        qty: qty,
-        totalOutlay: buyPrice * qty
-      };
-
-      paperTrades.unshift(newTrade);
-      localStorage.setItem('hks_paper_trades', JSON.stringify(paperTrades));
-
-      closeTradeModal();
-      renderPaperTradesLedger();
-      alert(`Paper trade executed successfully for ${symbol}!`);
-    }
-
-    function deleteTrade(index) {
-      paperTrades.splice(index, 1);
-      localStorage.setItem('hks_paper_trades', JSON.stringify(paperTrades));
-      renderPaperTradesLedger();
-    }
-
-    function populateThemeDropdown(items) {
-      const themeSelect = document.getElementById("themeFilter");
-      const themes = new Set();
-
-      items.forEach(s => {
-        if (s.Theme) {
-          s.Theme.split(',').forEach(t => themes.add(t.trim()));
+        // TAB SWITCHING
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.currentTarget.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
         }
-      });
 
-      let html = `<option value="ALL">All Themes / Sectors (${themes.size})</option>`;
-      Array.from(themes).sort().forEach(t => {
-        html += `<option value="${t}">${t}</option>`;
-      });
-      themeSelect.innerHTML = html;
-    }
+        // FETCH DATA FROM GOOGLE APPS SCRIPT WEB APP
+        async function fetchLiveDashboardData() {
+            try {
+                const response = await fetch(APPS_SCRIPT_API_URL);
+                const data = await response.json();
+                
+                if (data.error) {
+                    console.error("API Error:", data.error);
+                    return;
+                }
 
-    function applyFilters() {
-      const search = document.getElementById("searchInput").value.toLowerCase().trim();
-      const rec = document.getElementById("recFilter").value;
-      const held = document.getElementById("heldFilter").value;
-      const theme = document.getElementById("themeFilter").value;
-      const tier = document.getElementById("tierFilter").value;
+                globalDashboardData = data;
+                renderMarketIndices(data.indices);
+                renderPaperTradingModule(data.paperTrading);
+                renderWeeklyRecommendations(data.watchlist);
+                renderHoldingsTable(data.holdings);
+                renderWatchlistTable(data.watchlist);
 
-      currentWatchlist = localWatchlist.filter(s => {
-        const matchesSearch = (s.Company || '').toLowerCase().includes(search) || (s.Symbol || '').toLowerCase().includes(search);
-        const matchesRec = rec === 'ALL' || (s.Recommendation || '').toLowerCase().includes(rec.toLowerCase());
-        const matchesHeld = held === 'ALL' || s.IsHeld === held;
-        const matchesTheme = theme === 'ALL' || (s.Theme || '').toLowerCase().includes(theme.toLowerCase());
-        const matchesTier = tier === 'ALL' || (s.Tier || '').includes(tier);
-
-        return matchesSearch && matchesRec && matchesHeld && matchesTheme && matchesTier;
-      });
-
-      renderWatchlist(currentWatchlist);
-    }
-
-    function setPreset(type) {
-      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      document.getElementById("searchInput").value = "";
-      document.getElementById("recFilter").value = 'ALL';
-      document.getElementById("heldFilter").value = 'ALL';
-      document.getElementById("themeFilter").value = 'ALL';
-      document.getElementById("tierFilter").value = 'ALL';
-
-      if (type === 'ALL') {
-        document.getElementById('chip-ALL').classList.add('active');
-      } else if (type === 'TOP_TARGETS') {
-        document.getElementById('chip-TOP').classList.add('active');
-        document.getElementById("recFilter").value = 'Buy';
-        document.getElementById("heldFilter").value = 'No';
-      } else if (type === 'HOLDINGS') {
-        document.getElementById('chip-HOLDINGS').classList.add('active');
-        document.getElementById("heldFilter").value = 'Yes';
-      } else if (type === 'VOLUME_SURGE') {
-        document.getElementById('chip-SURGE').classList.add('active');
-        currentWatchlist = localWatchlist.filter(s => s.VolSurge >= 1.2);
-        renderWatchlist(currentWatchlist);
-        return;
-      } else if (type === 'WARNINGS') {
-        document.getElementById('chip-WARNINGS').classList.add('active');
-        document.getElementById("recFilter").value = 'Sell';
-      }
-
-      applyFilters();
-    }
-
-    function sortTable(colKey) {
-      if (sortState.col === colKey) {
-        sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
-      } else {
-        sortState.col = colKey;
-        sortState.dir = 'desc';
-      }
-
-      currentWatchlist.sort((a, b) => {
-        let valA = a[colKey];
-        let valB = b[colKey];
-
-        if (typeof valA === 'string') {
-          return sortState.dir === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+            } catch (err) {
+                console.error("Failed to fetch live dashboard data:", err);
+            }
         }
-        return sortState.dir === 'asc' ? valA - valB : valB - valA;
-      });
 
-      renderWatchlist(currentWatchlist);
-    }
+        // RENDER MARKET INDICES
+        function renderMarketIndices(indices) {
+            if (!indices) return;
+            if (indices.nifty) document.getElementById('niftyVal').textContent = indices.nifty.toLocaleString('en-IN');
+            if (indices.sensex) document.getElementById('sensexVal').textContent = indices.sensex.toLocaleString('en-IN');
+        }
 
-    function copyWhatsAppBriefing() {
-      let wa = `HKS Execution Briefing 📊\n${new Date().toLocaleDateString('en-IN')}\n\n`;
-      wa += `*🛡️ ACTIVE PORTFOLIO*\n`;
-      localWatchlist.filter(s => s.IsHeld === 'Yes').forEach(s => {
-        wa += `• *${s.Symbol.replace('NSE:', '')}* | ${s.Recommendation} (${s.Tier})\n`;
-      });
-      wa += `\n*🎯 TOP TARGETS*\n`;
-      localWatchlist.filter(s => s.IsHeld !== 'Yes' && s.Recommendation.toUpperCase().includes('BUY')).slice(0, 4).forEach(s => {
-        wa += `• *${s.Symbol.replace('NSE:', '')}* | ${s.Recommendation} [${s.Rank}]\n  ↳ Room to High: ${s.Dist52W.toFixed(1)}% | ${s.TimeHorizon}\n`;
-      });
-      wa += `\n_HKS Automations_ ⚙️`;
+        // RENDER PAPER TRADING MODULE
+        function renderPaperTradingModule(paperData) {
+            if (!paperData) return;
 
-      navigator.clipboard.writeText(wa);
-      alert("WhatsApp Briefing copied to clipboard!");
-    }
+            // 1. Render Wallet KPIs
+            const s = paperData.summary || {};
+            document.getElementById('pwInitialCapital').textContent = fmtRs(s.initialCapital || 1000000);
+            document.getElementById('pwAllocatedOutlay').textContent = fmtRs(s.allocatedOutlay || 0);
+            document.getElementById('pwAvailableCash').textContent = fmtRs(s.availableCash || 1000000);
+            
+            const unPnlElem = document.getElementById('pwUnrealizedPnl');
+            const unPnlVal = parseFloat(s.unrealizedPnl) || 0;
+            unPnlElem.textContent = fmtRs(unPnlVal);
+            unPnlElem.className = "val mono " + (unPnlVal >= 0 ? "text-green" : "text-red");
+            
+            document.getElementById('pwNAV').textContent = fmtRs(s.netAssetValue || 1000000);
 
-    function exportToCSV() {
-      let csv = "Company,Symbol,Theme,CMP,52W High,Dist 52W %,Volume Surge,Overall Score,Tier,Recommendation,Time Horizon,Remarks\n";
-      currentWatchlist.forEach(s => {
-        csv += `"${s.Company}","${s.Symbol}","${s.Theme}",${s.CMP},${s.High52},${s.Dist52W},${s.VolSurge},${s.OverallScore},"${s.Tier}","${s.Recommendation}","${s.TimeHorizon}","${s.Remarks.replace(/"/g, '""')}"\n`;
-      });
+            // 2. Render Active Positions Table
+            const activeBody = document.getElementById('activeTradesBody');
+            const activeTrades = paperData.activeTrades || [];
+            document.getElementById('activePositionsCount').textContent = activeTrades.length;
 
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.setAttribute('href', url);
-      a.setAttribute('download', `HKS_Watchlist_${new Date().toISOString().slice(0,10)}.csv`);
-      a.click();
-    }
+            if (activeTrades.length === 0) {
+                activeBody.innerHTML = `<tr><td colspan="12" style="text-align:center; color: var(--text-muted);">No open paper trades currently active.</td></tr>`;
+            } else {
+                activeBody.innerHTML = activeTrades.map(t => {
+                    const pnlVal = parseFloat(t.unrealizedPnlRs) || 0;
+                    const pnlClass = pnlVal >= 0 ? "text-green" : "text-red";
+                    
+                    return `
+                        <tr>
+                            <td class="mono">${t.tradeId}</td>
+                            <td>${t.entryDate}</td>
+                            <td><strong class="mono">${t.symbol}</strong></td>
+                            <td class="mono">${fmtRs(t.buyPrice)}</td>
+                            <td class="mono">${t.qty}</td>
+                            <td class="mono">${fmtRs(t.totalOutlay)}</td>
+                            <td class="mono">${fmtRs(t.cmp)}</td>
+                            <td class="mono ${pnlClass}">${fmtRs(pnlVal)}</td>
+                            <td class="mono ${pnlClass}">${fmtPct(t.unrealizedPnlPct * 100)}</td>
+                            <td class="mono">${fmtRs(t.trailingStop)}</td>
+                            <td class="mono">${fmtRs(t.targetPrice)}</td>
+                            <td>
+                                <button class="btn btn-red" style="padding: 3px 8px; font-size: 0.75rem;" 
+                                    onclick="openCloseModal('${t.tradeId}', '${t.symbol}', ${t.cmp})">🔴 Close</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
 
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      event.currentTarget.classList.add('active');
-    }
+            // 3. Render Filtered Closed Trades Audit Trail
+            applyAuditFilters();
+        }
 
-    window.onload = function() {
-      fetchLiveData();
-    };
-  </script>
+        // APPLY AUDIT FILTERS (TIME & SYMBOL)
+        function applyAuditFilters() {
+            if (!globalDashboardData || !globalDashboardData.paperTrading) return;
+
+            const closedTrades = globalDashboardData.paperTrading.closedTrades || [];
+            const timeFilter = document.getElementById('timeFilter').value;
+            const symbolQuery = document.getElementById('symbolFilter').value.toUpperCase().trim();
+
+            const now = new Date();
+
+            const filtered = closedTrades.filter(t => {
+                // Symbol Filter
+                if (symbolQuery && !t.symbol.toUpperCase().includes(symbolQuery)) return false;
+
+                // Time Horizon Filter
+                if (timeFilter !== 'ALL') {
+                    const exitDate = new Date(t.exitDate);
+                    if (isNaN(exitDate.getTime())) return true;
+
+                    if (timeFilter === 'YTD') {
+                        const startOfYear = new Date(now.getFullYear(), 0, 1);
+                        if (exitDate < startOfYear) return false;
+                    } else {
+                        const daysLimit = parseInt(timeFilter);
+                        const diffDays = (now - exitDate) / (1000 * 60 * 60 * 24);
+                        if (diffDays > daysLimit) return false;
+                    }
+                }
+                return true;
+            });
+
+            // Update Summary Banner
+            let totalRealizedPnl = 0;
+            let grossGains = 0;
+            let grossLosses = 0;
+            let winCount = 0;
+
+            filtered.forEach(t => {
+                const pnl = parseFloat(t.realizedPnlRs) || 0;
+                totalRealizedPnl += pnl;
+                if (pnl > 0) { grossGains += pnl; winCount++; }
+                else if (pnl < 0) { grossLosses += Math.abs(pnl); }
+            });
+
+            document.getElementById('auditFilteredCount').textContent = filtered.length;
+            const pnlBanner = document.getElementById('auditFilteredPnl');
+            pnlBanner.textContent = fmtRs(totalRealizedPnl);
+            pnlBanner.className = "mono " + (totalRealizedPnl >= 0 ? "text-green" : "text-red");
+
+            // Update Section 4 Stats
+            const totalClosedCount = filtered.length;
+            const winRate = totalClosedCount > 0 ? (winCount / totalClosedCount) * 100 : 0;
+            const profitFactor = grossLosses > 0 ? (grossGains / grossLosses) : (grossGains > 0 ? 99.9 : 0);
+
+            document.getElementById('statWinRate').textContent = fmtPct(winRate);
+            document.getElementById('statProfitFactor').textContent = profitFactor.toFixed(2);
+            document.getElementById('statGrossGains').textContent = fmtRs(grossGains);
+            document.getElementById('statGrossLosses').textContent = fmtRs(grossLosses);
+
+            // Render Table Body
+            const closedBody = document.getElementById('closedTradesBody');
+            if (filtered.length === 0) {
+                closedBody.innerHTML = `<tr><td colspan="10" style="text-align:center; color: var(--text-muted);">No closed trades match criteria.</td></tr>`;
+            } else {
+                closedBody.innerHTML = filtered.map(t => {
+                    const pnlVal = parseFloat(t.realizedPnlRs) || 0;
+                    const pnlClass = pnlVal >= 0 ? "text-green" : "text-red";
+                    
+                    return `
+                        <tr>
+                            <td>${t.entryDate}</td>
+                            <td>${t.exitDate}</td>
+                            <td class="mono">${t.tradeId}</td>
+                            <td><strong class="mono">${t.symbol}</strong></td>
+                            <td class="mono">${fmtRs(t.buyPrice)}</td>
+                            <td class="mono">${fmtRs(t.exitPrice)}</td>
+                            <td class="mono">${t.qty}</td>
+                            <td class="mono ${pnlClass}">${fmtRs(pnlVal)}</td>
+                            <td class="mono ${pnlClass}">${fmtPct(((t.exitPrice - t.buyPrice) / t.buyPrice) * 100)}</td>
+                            <td><span class="sub">${t.exitRationale || "Manual"}</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        // MODAL HANDLERS FOR CUSTOM TRADE
+        function openCustomTradeModal() {
+            document.getElementById('customTradeModal').classList.add('active');
+        }
+        function closeCustomTradeModal() {
+            document.getElementById('customTradeModal').classList.remove('active');
+        }
+
+        function autofillCustomCmp() {
+            const sym = document.getElementById('customSymbol').value.trim().toUpperCase();
+            if (!sym || !globalDashboardData || !globalDashboardData.watchlist) return;
+
+            const stock = globalDashboardData.watchlist.find(s => s['NSE Symbol'] === sym || s['NSE Symbol'] === `NSE:${sym}`);
+            if (stock && stock['CMP (Rs)']) {
+                const cmp = parseFloat(stock['CMP (Rs)']);
+                document.getElementById('customBuyPrice').value = cmp;
+                recalcStops();
+            }
+        }
+
+        function recalcStops() {
+            const buyPrice = parseFloat(document.getElementById('customBuyPrice').value) || 0;
+            if (buyPrice > 0) {
+                document.getElementById('customSL').value = (buyPrice * 0.95).toFixed(2);
+                document.getElementById('customTarget').value = (buyPrice * 1.10).toFixed(2);
+            }
+            recalcOutlay();
+        }
+
+        function recalcOutlay() {
+            const price = parseFloat(document.getElementById('customBuyPrice').value) || 0;
+            const qty = parseInt(document.getElementById('customQty').value) || 0;
+            document.getElementById('customOutlayVal').textContent = fmtRs(price * qty);
+        }
+
+        async function submitCustomPaperBuy() {
+            const symbol = document.getElementById('customSymbol').value.trim();
+            const buyPrice = parseFloat(document.getElementById('customBuyPrice').value);
+            const qty = parseInt(document.getElementById('customQty').value);
+            const sl = parseFloat(document.getElementById('customSL').value);
+            const target = parseFloat(document.getElementById('customTarget').value);
+
+            if (!symbol || !buyPrice || !qty) {
+                alert("Please fill in valid symbol, price, and quantity.");
+                return;
+            }
+
+            const payload = {
+                action: "PAPER_BUY",
+                trade: { symbol, buyPrice, qty, sl, target }
+            };
+
+            closeCustomTradeModal();
+            
+            try {
+                await fetch(APPS_SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+                alert("Paper trade submitted successfully!");
+                fetchLiveDashboardData();
+            } catch (err) {
+                alert("Error submitting paper trade: " + err);
+            }
+        }
+
+        // MODAL HANDLERS FOR CLOSE POSITION
+        function openCloseModal(tradeId, symbol, cmp) {
+            pendingCloseTradeId = tradeId;
+            document.getElementById('closeTradeId').textContent = tradeId;
+            document.getElementById('closeTradeSymbol').textContent = symbol;
+            document.getElementById('closeExitPrice').value = cmp;
+            document.getElementById('closePositionModal').classList.add('active');
+        }
+
+        function closeCloseModal() {
+            document.getElementById('closePositionModal').classList.remove('active');
+            pendingCloseTradeId = null;
+        }
+
+        async function submitClosePosition() {
+            if (!pendingCloseTradeId) return;
+
+            const exitPrice = parseFloat(document.getElementById('closeExitPrice').value);
+            const rationale = document.getElementById('closeRationale').value;
+
+            const payload = {
+                action: "PAPER_CLOSE",
+                tradeId: pendingCloseTradeId,
+                exitPrice: exitPrice,
+                exitRationale: rationale
+            };
+
+            closeCloseModal();
+
+            try {
+                await fetch(APPS_SCRIPT_API_URL, {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+                alert("Position closed successfully!");
+                fetchLiveDashboardData();
+            } catch (err) {
+                alert("Error closing trade: " + err);
+            }
+        }
+
+        // RENDER RECOMMENDATIONS GRID
+        function renderWeeklyRecommendations(watchlist) {
+            const grid = document.getElementById('recsCardGrid');
+            if (!watchlist) return;
+
+            const freshBuys = watchlist.filter(s => (s['Recommendation'] || '').includes('Buy'));
+            
+            if (freshBuys.length === 0) {
+                grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px;">No fresh buy recommendations available this cycle.</div>`;
+                return;
+            }
+
+            grid.innerHTML = freshBuys.map(s => `
+                <div class="rec-card">
+                    <div class="rec-card-header">
+                        <div>
+                            <div class="rec-symbol">${s['NSE Symbol']}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">${s['Company']}</div>
+                        </div>
+                        <span class="rec-verdict verdict-buy">${s['Recommendation']}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 12px;" class="mono">
+                        <span>CMP: ${fmtRs(s['CMP (Rs)'])}</span>
+                        <span class="text-green">Upside: ${s['Upside Target'] || 'N/A'}</span>
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">${s['Remarks'] || 'No AI thesis provided.'}</div>
+                    <button class="btn btn-green" style="width: 100%; justify-content: center;" onclick="quickPaperTradeFromRec('${s['NSE Symbol']}', ${s['CMP (Rs)']})">⚡ Paper Trade</button>
+                </div>
+            `).join('');
+        }
+
+        function quickPaperTradeFromRec(symbol, cmp) {
+            document.getElementById('customSymbol').value = symbol;
+            document.getElementById('customBuyPrice').value = cmp;
+            recalcStops();
+            openCustomTradeModal();
+        }
+
+        // RENDER HOLDINGS TABLE
+        function renderHoldingsTable(holdings) {
+            const body = document.getElementById('holdingsTableBody');
+            if (!holdings || holdings.length === 0) {
+                body.innerHTML = `<tr><td colspan="9" style="text-align:center;">No long-term holdings recorded.</td></tr>`;
+                return;
+            }
+
+            body.innerHTML = holdings.map(h => `
+                <tr>
+                    <td><strong class="mono">${h['NSE Symbol']}</strong></td>
+                    <td>${h['Buy Date'] || '--'}</td>
+                    <td class="mono">${h['Quantity']}</td>
+                    <td class="mono">${fmtRs(h['Buy Price (Rs)'])}</td>
+                    <td class="mono">${fmtRs(h['CMP (Rs)'])}</td>
+                    <td class="mono">${fmtRs(h['Invested Value (Rs)'])}</td>
+                    <td class="mono">${fmtRs(h['Current Value (Rs)'])}</td>
+                    <td class="mono ${parseFloat(h['Gain/Loss (Rs)']) >= 0 ? 'text-green' : 'text-red'}">${fmtRs(h['Gain/Loss (Rs)'])}</td>
+                    <td class="mono ${parseFloat(h['Gain/Loss %']) >= 0 ? 'text-green' : 'text-red'}">${fmtPct(h['Gain/Loss %'])}</td>
+                </tr>
+            `).join('');
+        }
+
+        // RENDER WATCHLIST TABLE
+        function renderWatchlistTable(watchlist) {
+            const body = document.getElementById('watchlistTableBody');
+            if (!watchlist) return;
+
+            body.innerHTML = watchlist.map(s => `
+                <tr>
+                    <td>
+                        <div><strong class="mono">${s['NSE Symbol']}</strong></div>
+                        <div style="font-size:0.75rem; color: var(--text-muted);">${s['Company']}</div>
+                    </td>
+                    <td class="mono">${fmtRs(s['CMP (Rs)'])}</td>
+                    <td class="mono">${fmtRs(s['52W High'])}</td>
+                    <td class="mono text-green">${s['Dist to 52W High %']}%</td>
+                    <td class="mono">${s['RSI(14)']}</td>
+                    <td class="mono text-gold">${s['Overall Score']}</td>
+                    <td><span class="rec-verdict ${s['Recommendation'].includes('Buy') ? 'verdict-buy' : 'verdict-hold'}">${s['Recommendation']}</span></td>
+                    <td>
+                        <button class="btn btn-green" style="padding: 2px 6px; font-size: 0.75rem;" onclick="quickPaperTradeFromRec('${s['NSE Symbol']}', ${s['CMP (Rs)']})">+ Trade</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+    </script>
 </body>
 </html>
