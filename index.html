@@ -159,9 +159,48 @@
       border-radius: 6px; 
       font-size: 12px; 
     }
+
+    /* Email Briefing Dump Box */
+    .email-dump-box {
+      background: #0b1120;
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--accent-gold);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 20px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .email-dump-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    /* Toast Notification for Non-Blocking Updates */
+    #toastNotification {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--accent-gold);
+      color: var(--text-main);
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      display: none;
+      z-index: 2000;
+    }
   </style>
 </head>
 <body>
+
+  <div id="toastNotification">Notification</div>
 
   <div class="top-bar">
     <div class="brand">⚙️ <span>HKS Automations</span> | Investment Terminal</div>
@@ -169,8 +208,8 @@
       <div class="benchmark-item">NIFTY 50: <span class="text-green" id="niftyVal">Loading...</span></div>
       <div class="benchmark-item">SENSEX: <span class="text-green" id="sensexVal">Loading...</span></div>
       <div class="benchmark-item">Market Sentiment: <span class="text-green">🟢 Bullish Momentum</span></div>
-      <div class="timestamp-badge" id="lastUpdated">Updated: Loading...</div>
-      <button class="btn" onclick="fetchLiveData()">↻ Sync Sheet</button>
+      <div class="timestamp-badge" id="lastUpdated">Updated: Syncing...</div>
+      <button class="btn" onclick="fetchLiveData(true)">↻ Sync Sheet</button>
     </div>
   </div>
 
@@ -189,12 +228,24 @@
   </div>
 
   <div id="recommendations" class="tab-content active">
+    
+    <div class="email-dump-box">
+      <div class="email-dump-header">
+        <span>📧 Weekly Executive Briefing Dump (Reference)</span>
+        <button class="btn" style="padding:2px 8px; font-size:11px;" onclick="copyWhatsAppBriefing()">📋 Copy Briefing</button>
+      </div>
+      <div id="emailBriefingText">
+        Connecting to Google Sheets API... Loading latest weekly intelligence summary and AI thesis records...
+      </div>
+    </div>
+
     <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">
       Top actionable buy signals generated for fresh capital allocation, ranked dynamically by composite score.
     </p>
+    
     <div class="card-grid" id="recommendationsGrid">
       <div style="grid-column: 1 / -1; text-align:center; padding:40px; color:var(--accent-gold);">
-        ⚡ Connecting to Google Sheets API & Fetching Top Fresh Buy Targets...
+        ⚡ Syncing Watchlist & Fetching Target Recommendations...
       </div>
     </div>
   </div>
@@ -596,6 +647,15 @@
     let sortState = { col: 'OverallScore', dir: 'desc' };
     let pendingCloseTradeId = null;
 
+    // Toast Notification Helper
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      if (!toast) return;
+      toast.innerText = msg;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+
     // 🧠 BULLETPROOF FIELD ACCESSOR (Handles raw headers and camelCase JSON)
     function getVal(obj, searchTerms) {
       if (!obj || typeof obj !== 'object') return null;
@@ -611,8 +671,48 @@
       return null;
     }
 
+    // ROBUST DATE PARSER (Cross-Browser Fix for dd-MMM-yyyy / ISO / Standard Strings)
+    function parseDateRobust(val) {
+      if (!val) return null;
+      if (val instanceof Date) return val;
+      const str = val.toString().trim();
+
+      // Standard ISO / native attempt
+      let d = new Date(str);
+      if (!isNaN(d.getTime())) return d;
+
+      // Handle "27-Jul-2026" / "27/Jul/2026" / "27 Jul 2026"
+      const parts = str.split(/[-/ ]/);
+      if (parts.length === 3) {
+        const months = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+        let day = parseInt(parts[0], 10);
+        let monStr = parts[1].toLowerCase().slice(0,3);
+        let year = parseInt(parts[2], 10);
+        if (!isNaN(day) && months.hasOwnProperty(monStr) && !isNaN(year)) {
+          return new Date(year, months[monStr], day);
+        }
+      }
+      return null;
+    }
+
+    // Instant Local Storage Cache Engine (<0.1s Load Time)
+    function loadCachedDashboardData() {
+      const cached = localStorage.getItem('hks_dashboard_cache');
+      if (cached) {
+        try {
+          const data = JSON.parse(cached);
+          window.latestApiData = data;
+          renderAllDashboardData(data);
+          const tsBadge = document.getElementById("lastUpdated");
+          if (tsBadge && data.timestamp) tsBadge.innerText = `Cached: ${data.timestamp}`;
+        } catch (e) {
+          console.warn("Failed to parse cached dashboard data:", e);
+        }
+      }
+    }
+
     // --- FETCH LIVE DATA FROM GOOGLE APPS SCRIPT WEB APP ---
-    async function fetchLiveData() {
+    async function fetchLiveData(isManualSync = false) {
       const recGrid = document.getElementById("recommendationsGrid");
       
       if (!API_URL || API_URL.includes("YOUR_DEPLOYMENT_ID_HERE")) {
@@ -630,52 +730,55 @@
 
         if (data.error) {
           console.error("Apps Script Returned Error:", data.error);
-          recGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding:20px; color:var(--red-sell);">Apps Script Error: ${data.error}</div>`;
           return;
         }
 
+        // Cache response locally for instant next load
+        localStorage.setItem('hks_dashboard_cache', JSON.stringify(data));
         window.latestApiData = data;
 
-        // 1. Update Execution Timestamp Banner
-        if (data.timestamp) {
-          const tsBadge = document.getElementById("lastUpdated");
-          if (tsBadge) tsBadge.innerText = `Updated: ${data.timestamp}`;
-        }
+        renderAllDashboardData(data);
 
-        // 2. Update Live NIFTY 50 & SENSEX Benchmarks
-        if (data.indices) {
-          if (data.indices["NIFTY 50"] && data.indices["NIFTY 50"].formatted) {
-            document.getElementById("niftyVal").innerText = data.indices["NIFTY 50"].formatted;
-          }
-          if (data.indices["SENSEX"] && data.indices["SENSEX"].formatted) {
-            document.getElementById("sensexVal").innerText = data.indices["SENSEX"].formatted;
-          }
-        }
-
-        // 3. Process Dynamic Watchlist Data from Google Sheet
-        if (data.watchlist && data.watchlist.length > 0) {
-          localWatchlist = processSheetWatchlist(data.watchlist);
-          currentWatchlist = [...localWatchlist];
-
-          // Dynamic Render Across All Components
-          populateThemeDropdown(localWatchlist);
-          renderTickerTape();
-          renderRecommendationsGrid(localWatchlist);
-          applyFilters();
-          renderMatrix();
-          renderDynamicPortfolio(data.holdings || data.watchlist);
-        } else {
-          recGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding:20px;">No stocks found in Google Sheet payload.</div>`;
-        }
-
-        // 4. Render Paper Trading Module from Google Sheet API
-        if (data.paperTrading) {
-          renderPaperTradingModule(data.paperTrading);
+        if (isManualSync) {
+          showToast("Sheet Synced Successfully!");
         }
 
       } catch (err) {
         console.error("Live API fetch failed:", err);
-        recGrid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding:20px; color:var(--red-sell);">Failed to fetch live API data. Verify Web App is deployed to 'Anyone'.</div>`;
+      }
+    }
+
+    // RENDER ALL DASHBOARD COMPONENTS
+    function renderAllDashboardData(data) {
+      if (data.timestamp) {
+        const tsBadge = document.getElementById("lastUpdated");
+        if (tsBadge) tsBadge.innerText = `Updated: ${data.timestamp}`;
+      }
+
+      if (data.indices) {
+        if (data.indices["NIFTY 50"] && data.indices["NIFTY 50"].formatted) {
+          document.getElementById("niftyVal").innerText = data.indices["NIFTY 50"].formatted;
+        }
+        if (data.indices["SENSEX"] && data.indices["SENSEX"].formatted) {
+          document.getElementById("sensexVal").innerText = data.indices["SENSEX"].formatted;
+        }
+      }
+
+      if (data.watchlist && data.watchlist.length > 0) {
+        localWatchlist = processSheetWatchlist(data.watchlist);
+        currentWatchlist = [...localWatchlist];
+
+        populateThemeDropdown(localWatchlist);
+        renderTickerTape();
+        renderRecommendationsGrid(localWatchlist);
+        applyFilters();
+        renderMatrix();
+        renderDynamicPortfolio(data.holdings || data.watchlist);
+        renderEmailBriefingDump(localWatchlist, data.timestamp);
+      }
+
+      if (data.paperTrading) {
+        renderPaperTradingModule(data.paperTrading);
       }
     }
 
@@ -740,20 +843,35 @@
       });
     }
 
-    // --- RENDER TAB 1: EXECUTIVE RECOMMENDATIONS CARD GRID ---
+    function renderEmailBriefingDump(stocks, timestamp) {
+      const box = document.getElementById("emailBriefingText");
+      if (!box || !stocks) return;
+
+      const topCandidates = stocks.slice(0, 4);
+      let text = `<strong>HKS Investment Intelligence Report</strong> | <em>${timestamp || 'Latest Cycle'}</em><br><br>`;
+      text += `<strong>Top Target Picks & AI News Sentiment Thesis:</strong><br>`;
+      
+      topCandidates.forEach((s) => {
+        text += `• <strong>${s.Company} (${s.Symbol.replace('NSE:', '')})</strong> — Verdict: <span class="text-green">${s.Recommendation}</span> (Score: ${s.OverallScore}/100 | ${s.Tier})<br>`;
+        text += `&nbsp;&nbsp;<em>CMP: ₹${s.CMP.toLocaleString('en-IN')} \| Upside Room: ${s.Dist52W.toFixed(1)}% \| Thesis: ${s.Remarks || 'Strong operational momentum.'}</em><br>`;
+      });
+
+      box.innerHTML = text;
+    }
+
     function renderRecommendationsGrid(stocks) {
       const grid = document.getElementById("recommendationsGrid");
-      const freshBuys = stocks.filter(s => s.IsHeld !== 'Yes' && s.Recommendation.toUpperCase().includes('BUY')).slice(0, 4);
+      if (!stocks || stocks.length === 0) return;
 
-      if (freshBuys.length === 0) {
-        grid.innerHTML = `
-          <div style="grid-column: 1 / -1; text-align:center; padding:40px; color:var(--text-muted); background:var(--card-bg); border-radius:10px; border:1px solid var(--card-border);">
-            No fresh Buy recommendations active for this cycle.
-          </div>`;
-        return;
+      let recCandidates = stocks.filter(s => s.IsHeld !== 'Yes' && s.Recommendation.toUpperCase().includes('BUY')).slice(0, 4);
+      if (recCandidates.length === 0) {
+        recCandidates = stocks.filter(s => s.IsHeld !== 'Yes').slice(0, 4);
       }
 
-      grid.innerHTML = freshBuys.map(s => {
+      grid.innerHTML = recCandidates.map(s => {
+        const isBuy = s.Recommendation.toUpperCase().includes('BUY');
+        const badgeClass = isBuy ? 'buy' : 'hold';
+
         return `
           <div class="rec-card">
             <div>
@@ -762,7 +880,7 @@
                   <div class="rec-card-title">${s.Company}</div>
                   <div class="rec-card-sub">${s.Symbol} • ${s.Rank}</div>
                 </div>
-                <span class="badge buy">${s.Recommendation}</span>
+                <span class="badge ${badgeClass}">${s.Recommendation}</span>
               </div>
 
               <div class="rec-metrics-grid">
@@ -808,8 +926,11 @@
 
       tbody.innerHTML = heldItems.map(s => {
         const cmp = s.CMP;
-        const invVal = parseFloat(getVal(s, ['Invested Value (Rs)', 'InvestedValue'])) || (cmp * 10);
-        const currVal = parseFloat(getVal(s, ['Current Value (Rs)', 'CurrentValue'])) || (cmp * 10);
+        // Fix: Parse position quantity explicitly, avoiding arbitrary 10-share fallback
+        const qty = parseFloat(getVal(s, ['Quantity', 'Qty', 'Shares'])) || 1;
+        const buyPrice = parseFloat(getVal(s, ['Buy Price (Rs)', 'Buy Price', 'BuyPrice'])) || cmp;
+        const invVal = parseFloat(getVal(s, ['Invested Value (Rs)', 'InvestedValue'])) || (buyPrice * qty);
+        const currVal = parseFloat(getVal(s, ['Current Value (Rs)', 'CurrentValue'])) || (cmp * qty);
         const pnlRs = currVal - invVal;
         const pnlPct = invVal > 0 ? (pnlRs / invVal) * 100 : 0;
         const badgeClass = s.Recommendation.toUpperCase().includes('BUY') ? 'buy' : (s.Recommendation.toUpperCase().includes('SELL') ? 'sell' : 'hold');
@@ -821,13 +942,13 @@
         return `
           <tr>
             <td><strong>${s.Company}</strong><br><small class="text-muted">${s.Symbol}</small></td>
-            <td>-</td>
-            <td>-</td>
-            <td>₹${cmp.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
-            <td>₹${invVal.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
-            <td>₹${currVal.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
-            <td class="${colorClass}">${pnlRs >= 0 ? '+' : ''}₹${pnlRs.toFixed(2)}</td>
-            <td class="${colorClass}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</td>
+            <td class="mono">${qty}</td>
+            <td class="mono">₹${buyPrice.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
+            <td class="mono">₹${cmp.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
+            <td class="mono">₹${invVal.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
+            <td class="mono">₹${currVal.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
+            <td class="mono ${colorClass}">${pnlRs >= 0 ? '+' : ''}₹${pnlRs.toFixed(2)}</td>
+            <td class="mono ${colorClass}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</td>
             <td><span class="badge ${badgeClass}">${s.Recommendation}</span></td>
             <td>${s.ActionNote || 'Active Holding'}</td>
             <td><button onclick="quickPaperTradeFromRec('${s.Symbol}', ${cmp})" class="btn" style="padding:4px 8px; font-size:11px;">+ Trade</button></td>
@@ -856,7 +977,8 @@
       const colors = ['#38bdf8', '#a855f7', '#22c55e', '#f59e0b', '#ef4444'];
 
       heldItems.forEach((s, i) => {
-        const currVal = s.CMP * 10;
+        const qty = parseFloat(getVal(s, ['Quantity', 'Qty', 'Shares'])) || 1;
+        const currVal = s.CMP * qty;
         const weightPct = totalCurrent > 0 ? (currVal / totalCurrent) * 100 : 0;
         if (weightPct > 20) hasOverweightAlert = true;
 
@@ -869,7 +991,6 @@
       document.getElementById("rebalanceWarning").style.display = hasOverweightAlert ? 'flex' : 'none';
     }
 
-    // --- RENDER TICKER TAPE ---
     function renderTickerTape() {
       const ticker = document.getElementById("tickerContent");
       if (localWatchlist.length === 0) return;
@@ -887,7 +1008,6 @@
       }).join('');
     }
 
-    // --- RENDER TAB 3: WATCHLIST TABLE ---
     function renderWatchlist(items) {
       const tbody = document.getElementById("watchlistBody");
       if (items.length === 0) {
@@ -917,7 +1037,6 @@
       }).join('');
     }
 
-    // --- RENDER TAB 5: SCORE MATRIX TABLE ---
     function renderMatrix() {
       const tbody = document.getElementById("matrixBody");
       if (localWatchlist.length === 0) return;
@@ -946,21 +1065,39 @@
     function renderPaperTradingModule(paperData) {
       if (!paperData) return;
 
-      // 1. Wallet KPI Summary Cards
-      const s = paperData.summary || {};
-      document.getElementById("pwInitialCapital").innerText = `₹${(s.initialCapital || 1000000).toLocaleString('en-IN')}`;
-      document.getElementById("paperAllocated").innerText = `₹${(s.allocatedOutlay || 0).toLocaleString('en-IN', {maximumFractionDigits:2})}`;
-      document.getElementById("paperCash").innerText = `₹${(s.availableCash || 1000000).toLocaleString('en-IN', {maximumFractionDigits:2})}`;
-      
-      const unPnl = parseFloat(s.unrealizedPnl) || 0;
-      const unPnlEl = document.getElementById("paperUnrealized");
-      unPnlEl.innerText = `${unPnl >= 0 ? '+' : ''}₹${unPnl.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
-      unPnlEl.className = `val ${unPnl >= 0 ? 'text-green' : 'text-red'}`;
-      
-      document.getElementById("pwNAV").innerText = `₹${(s.netAssetValue || 1000000).toLocaleString('en-IN', {maximumFractionDigits:2})}`;
-
-      // 2. Active Positions Table
+      // Dynamic recalculation of summary numbers to match current active positions
       const activeTrades = paperData.activeTrades || [];
+      let calculatedOutlay = 0;
+      let calculatedUnrealized = 0;
+
+      activeTrades.forEach(t => {
+        const outlay = parseFloat(t.totalOutlay) || (parseFloat(t.buyPrice) * parseFloat(t.qty)) || 0;
+        const cmp = parseFloat(t.cmp) || parseFloat(t.buyPrice) || 0;
+        const buyP = parseFloat(t.buyPrice) || 0;
+        const qty = parseFloat(t.qty) || 0;
+        const pnl = (cmp - buyP) * qty;
+
+        calculatedOutlay += outlay;
+        calculatedUnrealized += pnl;
+      });
+
+      const s = paperData.summary || {};
+      const initialCap = parseFloat(s.initialCapital) || 1000000;
+      const realizedPnl = parseFloat(s.realizedPnl) || 0;
+      const availCash = initialCap - calculatedOutlay + realizedPnl;
+      const nav = availCash + calculatedOutlay + calculatedUnrealized;
+
+      document.getElementById("pwInitialCapital").innerText = `₹${initialCap.toLocaleString('en-IN')}`;
+      document.getElementById("paperAllocated").innerText = `₹${calculatedOutlay.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
+      document.getElementById("paperCash").innerText = `₹${availCash.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
+      
+      const unPnlEl = document.getElementById("paperUnrealized");
+      unPnlEl.innerText = `${calculatedUnrealized >= 0 ? '+' : ''}₹${calculatedUnrealized.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
+      unPnlEl.className = `val ${calculatedUnrealized >= 0 ? 'text-green' : 'text-red'}`;
+      
+      document.getElementById("pwNAV").innerText = `₹${nav.toLocaleString('en-IN', {maximumFractionDigits:2})}`;
+
+      // Render Active Positions Table
       document.getElementById("activeCount").innerText = activeTrades.length;
       const activeBody = document.getElementById("paperTradesBody");
 
@@ -968,33 +1105,37 @@
         activeBody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding:20px; color:var(--text-muted);">No open paper trades active. Click "+ Custom Trade" or "⚡ Paper Trade" on recommendations.</td></tr>`;
       } else {
         activeBody.innerHTML = activeTrades.map(t => {
-          const pnlRs = parseFloat(t.unrealizedPnlRs) || 0;
-          const pnlPct = (parseFloat(t.unrealizedPnlPct) || 0) * 100;
+          const buyPrice = parseFloat(t.buyPrice) || 0;
+          const cmp = parseFloat(t.cmp) || buyPrice;
+          const qty = parseFloat(t.qty) || 0;
+          const outlay = parseFloat(t.totalOutlay) || (buyPrice * qty);
+          const pnlRs = (cmp - buyPrice) * qty;
+          const pnlPct = buyPrice > 0 ? ((cmp - buyPrice) / buyPrice) * 100 : 0;
           const pnlColor = pnlRs >= 0 ? 'text-green' : 'text-red';
           
           return `
             <tr>
               <td><strong>${t.tradeId}</strong></td>
-              <td style="font-size:12px; color:var(--text-muted);">${t.entryDate}</td>
+              <td style="font-size:12px; color:var(--text-muted);">${t.entryDate || '--'}</td>
               <td><strong>${t.symbol}</strong></td>
-              <td>₹${t.buyPrice.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
-              <td>${t.qty}</td>
-              <td>₹${t.totalOutlay.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
-              <td>₹${t.cmp.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
+              <td>₹${buyPrice.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
+              <td>${qty}</td>
+              <td>₹${outlay.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
+              <td>₹${cmp.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
               <td class="${pnlColor}">${pnlRs >= 0 ? '+' : ''}₹${pnlRs.toFixed(2)}</td>
               <td class="${pnlColor}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(1)}%</td>
-              <td>₹${t.trailingStop.toLocaleString('en-IN')}</td>
-              <td>₹${t.targetPrice.toLocaleString('en-IN')}</td>
-              <td><button class="btn" style="border-color:var(--red-sell); color:var(--red-sell); padding:2px 6px; font-size:11px;" onclick="openExitModal('${t.tradeId}', '${t.symbol}', ${t.cmp})">🔴 Close</button></td>
+              <td>₹${(parseFloat(t.trailingStop) || 0).toLocaleString('en-IN')}</td>
+              <td>₹${(parseFloat(t.targetPrice) || 0).toLocaleString('en-IN')}</td>
+              <td><button class="btn" style="border-color:var(--red-sell); color:var(--red-sell); padding:2px 6px; font-size:11px;" onclick="openExitModal('${t.tradeId}', '${t.symbol}', ${cmp})">🔴 Close</button></td>
             </tr>`;
         }).join('');
       }
 
-      // 3. Render Audit Trail
+      // Render Audit Trail
       applyAuditFilters();
     }
 
-    // APPLY AUDIT FILTERS & ANALYTICS
+    // APPLY AUDIT FILTERS & ANALYTICS WITH ROBUST DATE PARSER
     function applyAuditFilters() {
       if (!window.latestApiData || !window.latestApiData.paperTrading) return;
 
@@ -1007,13 +1148,16 @@
         if (symbolQuery && !t.symbol.toUpperCase().includes(symbolQuery)) return false;
 
         if (timeLimit !== 'ALL') {
-          const exitDate = new Date(t.exitDate);
-          if (isNaN(exitDate.getTime())) return true;
+          const exitDateObj = parseDateRobust(t.exitDate);
+          if (!exitDateObj) return false; // Strict fallback: exclude if date invalid on strict filters
+
           if (timeLimit === 'YTD') {
-            if (exitDate < new Date(now.getFullYear(), 0, 1)) return false;
+            const startOfYear = new Date(now.getFullYear(), 0, 1);
+            if (exitDateObj < startOfYear) return false;
           } else {
-            const diffDays = (now - exitDate) / (1000 * 60 * 60 * 24);
-            if (diffDays > parseInt(timeLimit)) return false;
+            const daysLimit = parseInt(timeLimit, 10);
+            const diffDays = (now - exitDateObj) / (1000 * 60 * 60 * 24);
+            if (diffDays > daysLimit || diffDays < 0) return false;
           }
         }
         return true;
@@ -1044,19 +1188,23 @@
         closedBody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:20px; color:var(--text-muted);">No closed trades match criteria.</td></tr>`;
       } else {
         closedBody.innerHTML = filtered.map(t => {
-          const pnlRs = parseFloat(t.realizedPnlRs) || 0;
+          const buyP = parseFloat(t.buyPrice) || 0;
+          const exitP = parseFloat(t.exitPrice) || buyP;
+          const pnlRs = parseFloat(t.realizedPnlRs) || ((exitP - buyP) * (parseFloat(t.qty) || 0));
+          const retPct = buyP > 0 ? ((exitP - buyP) / buyP) * 100 : 0;
           const pnlColor = pnlRs >= 0 ? 'text-green' : 'text-red';
+
           return `
             <tr>
-              <td>${t.entryDate}</td>
-              <td>${t.exitDate}</td>
+              <td>${t.entryDate || '--'}</td>
+              <td>${t.exitDate || '--'}</td>
               <td><strong>${t.tradeId}</strong></td>
               <td><strong>${t.symbol}</strong></td>
-              <td>₹${t.buyPrice.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
-              <td>₹${t.exitPrice.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
+              <td>₹${buyP.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
+              <td>₹${exitP.toLocaleString('en-IN', {maximumFractionDigits:2})}</td>
               <td>${t.qty}</td>
               <td class="${pnlColor}">${pnlRs >= 0 ? '+' : ''}₹${pnlRs.toFixed(2)}</td>
-              <td class="${pnlColor}">${(((t.exitPrice - t.buyPrice) / t.buyPrice) * 100).toFixed(1)}%</td>
+              <td class="${pnlColor}">${retPct >= 0 ? '+' : ''}${retPct.toFixed(1)}%</td>
               <td style="font-size:12px; color:var(--text-muted);">${t.exitRationale || 'Manual'}</td>
             </tr>`;
         }).join('');
@@ -1094,23 +1242,87 @@
       openCustomTradeModal();
     }
 
-    async function submitCustomPaperBuy() {
-      const symbol = document.getElementById("customSymbol").value.trim();
-      const buyPrice = parseFloat(document.getElementById("customBuyPrice").value);
-      const qty = parseInt(document.getElementById("customQty").value);
-      const sl = parseFloat(document.getElementById("customSL").value);
-      const target = parseFloat(document.getElementById("customTarget").value);
+    // TRUE OPTIMISTIC UI: CUSTOM PAPER BUY WITH CASH BALANCE GUARDRAIL
+async function submitCustomPaperBuy() {
+  const symbol = document.getElementById("customSymbol").value.trim().toUpperCase();
+  const buyPrice = parseFloat(document.getElementById("customBuyPrice").value);
+  const qty = parseInt(document.getElementById("customQty").value, 10);
+  const sl = parseFloat(document.getElementById("customSL").value) || (buyPrice * 0.95);
+  const target = parseFloat(document.getElementById("customTarget").value) || (buyPrice * 1.10);
 
-      if (!symbol || !buyPrice || !qty) { alert("Please enter valid symbol, buy price and quantity."); return; }
+  if (!symbol || isNaN(buyPrice) || buyPrice <= 0 || isNaN(qty) || qty <= 0) {
+    showToast("⚠️ Please enter a valid symbol, buy price, and quantity.");
+    return;
+  }
 
-      closeCustomTradeModal();
-      await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "PAPER_BUY", trade: { symbol, buyPrice, qty, sl, target } })
-      });
-      alert("Paper Trade Order Sent!");
-      fetchLiveData();
-    }
+  const requiredOutlay = buyPrice * qty;
+
+  // 1. FETCH LIVE AVAILABLE CASH BALANCE
+  let availableCash = 1000000; // Default fallback
+  if (window.latestApiData && window.latestApiData.paperTrading) {
+    const s = window.latestApiData.paperTrading.summary || {};
+    const activeTrades = window.latestApiData.paperTrading.activeTrades || [];
+    
+    let currentOutlay = 0;
+    activeTrades.forEach(t => {
+      currentOutlay += parseFloat(t.totalOutlay) || (parseFloat(t.buyPrice) * parseFloat(t.qty)) || 0;
+    });
+
+    const initialCap = parseFloat(s.initialCapital) || 1000000;
+    const realizedPnl = parseFloat(s.realizedPnl) || 0;
+    availableCash = initialCap - currentOutlay + realizedPnl;
+  }
+
+  // 2. CHECK FOR INSUFFICIENT FUNDS
+  if (requiredOutlay > availableCash) {
+    showToast(`⚠️ Wallet Limit Exceeded! Required: ₹${requiredOutlay.toLocaleString('en-IN', {maximumFractionDigits:2})} | Available Cash: ₹${availableCash.toLocaleString('en-IN', {maximumFractionDigits:2})}`);
+    return; // STOP ORDER EXECUTION
+  }
+
+  closeCustomTradeModal();
+
+  // 3. GENERATE OPTIMISTIC TRADE OBJECT & UPDATE UI INSTANTLY
+  const now = new Date();
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const dateStr = `${now.getDate() < 10 ? '0' : ''}${now.getDate()}-${months[now.getMonth()]}-${now.getFullYear()}`;
+
+  if (!window.latestApiData) window.latestApiData = { paperTrading: { activeTrades: [], closedTrades: [], summary: {} } };
+  if (!window.latestApiData.paperTrading) window.latestApiData.paperTrading = { activeTrades: [], closedTrades: [], summary: {} };
+
+  const activeTrades = window.latestApiData.paperTrading.activeTrades || [];
+  const newTradeId = `PTRD_${1001 + activeTrades.length + (window.latestApiData.paperTrading.closedTrades || []).length}`;
+
+  const newTrade = {
+    tradeId: newTradeId,
+    status: "OPEN",
+    entryDate: dateStr,
+    symbol: symbol.startsWith("NSE:") ? symbol : `NSE:${symbol}`,
+    buyPrice: buyPrice,
+    qty: qty,
+    totalOutlay: requiredOutlay,
+    cmp: buyPrice,
+    unrealizedPnlRs: 0,
+    unrealizedPnlPct: 0,
+    trailingStop: sl,
+    targetPrice: target
+  };
+
+  window.latestApiData.paperTrading.activeTrades.unshift(newTrade);
+  renderPaperTradingModule(window.latestApiData.paperTrading);
+  showToast(`⚡ Trade ${newTradeId} Executed Optimistically!`);
+
+  // 4. BACKGROUND POST TO APPS SCRIPT
+  try {
+    await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "PAPER_BUY", trade: { symbol, buyPrice, qty, sl, target } })
+    });
+    fetchLiveData();
+  } catch (err) {
+    console.error("Background sync error:", err);
+  }
+}
 
     function openExitModal(tradeId, symbol, cmp) {
       pendingCloseTradeId = tradeId;
@@ -1123,18 +1335,59 @@
       document.getElementById("closeTradeModal").style.display = "none";
     }
 
+    // TRUE OPTIMISTIC UI: CLOSE POSITION
     async function submitClosePosition() {
       if (!pendingCloseTradeId) return;
       const exitPrice = parseFloat(document.getElementById("exitPriceInput").value);
       const rationale = document.getElementById("exitRationaleSelect").value;
 
       closeExitModal();
-      await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "PAPER_CLOSE", tradeId: pendingCloseTradeId, exitPrice, exitRationale: rationale })
-      });
-      alert("Position Closed!");
-      fetchLiveData();
+
+      if (!window.latestApiData || !window.latestApiData.paperTrading) return;
+
+      const activeTrades = window.latestApiData.paperTrading.activeTrades || [];
+      const tradeIndex = activeTrades.findIndex(t => t.tradeId === pendingCloseTradeId);
+
+      if (tradeIndex !== -1) {
+        const trade = activeTrades[tradeIndex];
+        
+        const now = new Date();
+        const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        const exitDateStr = `${now.getDate() < 10 ? '0' : ''}${now.getDate()}-${months[now.getMonth()]}-${now.getFullYear()}`;
+
+        const buyP = parseFloat(trade.buyPrice) || 0;
+        const qty = parseFloat(trade.qty) || 0;
+        const realizedPnl = (exitPrice - buyP) * qty;
+
+        const closedTradeObj = {
+          ...trade,
+          status: "CLOSED",
+          exitPrice: exitPrice,
+          exitDate: exitDateStr,
+          realizedPnlRs: realizedPnl,
+          exitRationale: rationale
+        };
+
+        // 1. Optimistic Local Mutation & Instant UI Render (<0.01s)
+        activeTrades.splice(tradeIndex, 1);
+        if (!window.latestApiData.paperTrading.closedTrades) window.latestApiData.paperTrading.closedTrades = [];
+        window.latestApiData.paperTrading.closedTrades.unshift(closedTradeObj);
+
+        renderPaperTradingModule(window.latestApiData.paperTrading);
+        showToast(`🔴 Position ${pendingCloseTradeId} Closed Optimistically!`);
+      }
+
+      // 2. Silent Background Synchronization with Apps Script
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "PAPER_CLOSE", tradeId: pendingCloseTradeId, exitPrice, exitRationale: rationale })
+        });
+        fetchLiveData();
+      } catch (err) {
+        console.error("Background close sync error:", err);
+      }
     }
 
     function populateThemeDropdown(items) {
@@ -1232,13 +1485,13 @@
         wa += `• *${s.Symbol.replace('NSE:', '')}* | ${s.Recommendation} (${s.Tier})\n`;
       });
       wa += `\n*🎯 TOP TARGETS*\n`;
-      localWatchlist.filter(s => s.IsHeld !== 'Yes' && s.Recommendation.toUpperCase().includes('BUY')).slice(0, 4).forEach(s => {
+      localWatchlist.filter(s => s.IsHeld !== 'Yes').slice(0, 4).forEach(s => {
         wa += `• *${s.Symbol.replace('NSE:', '')}* | ${s.Recommendation} [${s.Rank}]\n  ↳ Room to High: ${s.Dist52W.toFixed(1)}% | ${s.TimeHorizon}\n`;
       });
       wa += `\n_HKS Automations_ ⚙️`;
 
       navigator.clipboard.writeText(wa);
-      alert("WhatsApp Briefing copied to clipboard!");
+      showToast("📋 WhatsApp Briefing copied to clipboard!");
     }
 
     function exportToCSV() {
@@ -1263,6 +1516,7 @@
     }
 
     window.onload = function() {
+      loadCachedDashboardData();
       fetchLiveData();
     };
   </script>
